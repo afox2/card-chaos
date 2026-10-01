@@ -1,0 +1,102 @@
+import java.awt.*;
+import java.awt.event.*;
+import java.awt.image.BufferedImage;
+import java.io.IOException;
+
+import javax.imageio.ImageIO;
+import javax.swing.*;
+
+public class Panel extends JPanel implements ActionListener {
+    // delay is the number of ms between each frame
+    // window length and height are the dimensions of the image that gets drawn to the frame
+    static final int DELAY = 20;
+    static final int WINDOW_WIDTH = 32 * 16;
+    static final int WINDOW_HEIGHT = 32 * 9;
+    static int frame = 0;
+    Timer timer;
+
+    Panel() {
+        this.setPreferredSize(new Dimension(WINDOW_WIDTH,WINDOW_HEIGHT));
+        this.setBackground(Color.black);
+        this.setFocusable(true);
+        this.addKeyListener(new Listener());
+        start();
+    }
+
+    public void start() {
+        timer = new Timer(DELAY, this);
+        timer.start();
+    }
+
+    public void paintComponent(Graphics g) {
+        super.paintComponent(g);
+        try {
+            draw(g);
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+    }
+
+    public void draw(Graphics g) throws IOException {
+        // img is what gets pasted into the window every frame, edit that right before g2d.dispose() to change what gets drawn
+        // its dimensions are currently 512x288
+        BufferedImage img = new BufferedImage(WINDOW_WIDTH,WINDOW_HEIGHT,BufferedImage.TYPE_INT_RGB);
+        Graphics2D g2d = img.createGraphics();
+        g2d.setColor(Color.gray);
+        g2d.fillRect(0,0,512,288);
+        g2d.setColor(Color.white);
+        g2d.drawRect(0,0,511,287);
+
+        g2d = drawLittleGuy(g2d);
+
+        g2d.dispose();
+        drawFrame(g, img);
+    }
+
+    private Graphics2D drawLittleGuy(Graphics2D g2d) throws IOException {
+        // draws a stick figure as an example of how to add to the frame
+        BufferedImage icon = ImageIO.read(getClass().getResourceAsStream("/img/littleGuy.png"));
+        if (frame % 10 < 5) {
+            g2d.drawImage(icon, 248, 250,264,266,0,0,16,16,this);
+        } else {
+            g2d.drawImage(icon, 248, 250,264,266,16,0,32,16,this);
+        }
+        return g2d;
+    }
+
+    private void drawFrame(Graphics g, BufferedImage img) {
+        // this method resizes img to fit in the window so it can be resized without messing with anything
+        int width = this.getWidth();
+        int height = this.getHeight();
+        if (width / 16 < height / 9) {
+            g.drawImage(img, 0, (height - (width * 9 / 16)) / 2, width, width * 9 / 16, null);
+        } else {
+            g.drawImage(img, (width - (height * 16 / 9)) / 2, 0, height * 16 / 9, height, null);
+        }
+    }
+
+    @Override
+    public void actionPerformed(ActionEvent e) {
+        // everything here executes each frame, so put the method calls and stuff here
+
+        revalidate();
+        repaint();
+        frame++;
+    }
+    
+}
+
+class Listener extends KeyAdapter {
+    public void keyPressed(KeyEvent e) {
+        switch (e.getKeyCode()) {
+            case KeyEvent.VK_R:
+                // currently nothing happens here but whatever you put here will execute whenever you press R on the keyboard
+                break;
+        }
+    }
+    public void keyReleased(KeyEvent e) {
+        switch (e.getKeyCode()) {
+            
+        }
+    }
+}
