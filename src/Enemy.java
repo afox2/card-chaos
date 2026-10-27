@@ -80,4 +80,3 @@ public class Enemy {
         useCard(deck.getCard(rand));
     }
 }
->>>>>>> 958efc2 (updated Enemy class)
