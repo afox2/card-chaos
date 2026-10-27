@@ -1,0 +1,43 @@
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Stack;
+
+public class Deck {
+    private int maxSize;
+    private Stack<Card> cards;
+
+    public Deck(int maxSize) {
+        this.maxSize = maxSize;
+    }
+
+    public Deck(int maxSize, Stack<Card> cards) {
+        this.maxSize = maxSize;
+        this.cards = cards;
+    }
+
+    public void addCard(Card card) {
+        if (cards.size() < maxSize) {
+            cards.push(card);
+        } else {
+            System.out.println("Deck is full. Cannot add more cards.");
+        }
+    }
+
+    public void shuffle() {
+        ArrayList<Card> cardList = new ArrayList<>(cards);
+        Stack<Card> tempStack = new Stack<>();
+        Collections.shuffle(cardList);
+        while (!cardList.isEmpty()) {
+            tempStack.push(cardList.remove(0));
+        }
+        cards = tempStack;
+        printDeck();
+    }
+
+    public void printDeck() {
+        System.out.println("Deck contents:");
+        for (Card card : cards) {
+            System.out.println(card);
+        }
+    }
+}
