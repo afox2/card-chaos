@@ -1,0 +1,55 @@
+public class HomeUI {
+  load home world interface
+  
+  if clicks on forest; start level and combat
+    load level interface
+    load combatLog
+
+  if clicks on shop; go into shop
+    load shop interface
+    if clicks on item; show options for item--buy, inspect, etc.
+      if clicks buy
+        if gold >= item val, add item to inventory,
+          check # of item in shop, if > 0, continue display | if <= 0; display sold out
+        if gold < item val; do not buy, display too expensive
+      if clicks inspect; show details of item
+      
+    if clicks on leave shop; go back to main screen
+
+
+  if clicks on inventory; go into inventory
+    load inventory interface
+    show all items owned by player
+    show current deck at top
+    show search filters
+
+    if clicks on item in deck; prompt inspect or remove from deck
+      if inspect; show details of item
+      if clicks remove; remove from current deck
+    if clicks on item in inventory; prompt inspect or add to deck
+      if inspect; show details of item
+      if clicks add; check if deck full
+        if deck full; prompt to remove card from current deck
+        if deck not full; add card to current deck
+
+  if clicks on questboard; go to questboard
+    load questboard interface
+    display active quests and rewards for each quest
+
+    if no quests; display no quests
+
+  if clicks on armory; go to armory
+    load armory + inventory interface
+    
+    if clicks on card; prompt to upgrade card or sell card
+      if clicks upgrade; check upgrade material count
+        if materials >= upgrade requirement; upgrade card
+        if materials < upgrade requirement; display not enough
+      if clicks sell card; display gold amount for sale and ask are you sure
+        if yes to sure; sell card, add gold to current gold
+        if no to sure; go back to basic armory interface
+
+  if clicks to view more of world; move camera to show other parts
+
+
+}
