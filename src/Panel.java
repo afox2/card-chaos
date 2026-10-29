@@ -56,6 +56,7 @@ public class Panel extends JPanel implements ActionListener {
 
     private Graphics2D drawLittleGuy(Graphics2D g2d) throws IOException {
         // draws a stick figure as an example of how to add to the frame
+        /*
         BufferedImage icon = ImageIO.read(getClass().getResourceAsStream("/img/littleGuy.png"));
         if (frame % 10 < 5) {
             g2d.drawImage(icon, 248, 250,264,266,0,0,16,16,this);
@@ -63,6 +64,10 @@ public class Panel extends JPanel implements ActionListener {
             g2d.drawImage(icon, 248, 250,264,266,16,0,32,16,this);
         }
         return g2d;
+        */
+       SpriteSheet littleGuy = new SpriteSheet("/img/littleGuy.png", 1, 2);
+       g2d.drawImage(littleGuy.getSprite(frame / 10), 248, 250,264,266,0,0,16,16,this);
+       return g2d;
     }
 
     private void drawFrame(Graphics g, BufferedImage img) {
