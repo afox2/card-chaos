@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 public class Card {
    public enum Type{
       Damage, Health, Block
@@ -47,14 +46,3 @@ public class Card {
       return power;
    }
 }
-=======
-public class Card {
-    private String name;
-    public Card(String name) {
-        this.name = name;
-    }
-    public String toString() {
-        return name;
-    }
-}
->>>>>>> fd071ba (add deck class)
