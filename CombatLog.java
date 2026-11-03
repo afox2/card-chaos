@@ -1,59 +1,180 @@
 public class CombatLog {
-  private int TurnCount;
-  private boolean CombatActive;
-  
-  check enemy count
-  if enemycount <= 0; set combatactive to false
-    load rewards and finished combat interface
-  if enemycount > 0; continue combat
+  private Player player;
+  private int roundCount;
+  private boolean combatActive;
+  private ArrayList<Enemy> enemies;
+  private int enemyCount = 0;
+  private int[] rewards = new int[5];
 
-  rewards calc (short for calculator)
-    check enemy type
-    add random # rewards from enemy type to reward pool
-  
-  check all players and enemies health
-  if player health <= 0; 
-  if enemy health <= 0; increment enemycount
-  if health > 0; continue 
-  
-  if turncount % 2 = 1; do player turn
-  
-    run player turn
-    check if player drawing deck has cards
-    if not; reshuffle discard pile and set as drawing deck
-    if it has cards; continue 
+  //getters & setters
+  public int getHealth() {
+    return health;
+  }
+  public int getMaxHealth() {
+    return maxHealth;
+  }
+  public int getEnergy() {
+    return energy
+  }
+  public int getMaxEnergy() {
+    return maxEnergy
+  }
+  public void setHealth(int health) {
+    this.health = health
+  }
+  public void setMaxHealth(int maxHealth) {
+    this.maxHealth = Maxhealth
+  }
+  public void setEnergy(int energy) {
+    this.energy = energy
+  }
+  public void setMaxEnergy(int maxEnergy) {
+    this.maxEnergy = maxEnergy
+  }
 
-    if player uses card
-    if card does damage do damage
-    if card does effect do effect
-    spend energy from card
-    add used card to discard pile 
-    add card from drawing deck to hand
+  //During Combat action Methods
+  public void drawToFour() {
+    while (hand.size() < 4 && !drawingDeck.isEmpty()) {
+      hand.add(drawingDeck.drawCard());
+    }
+  }
   
-    check if player energy is empty
-    if; energy is empty then end player turn
-    else; energy is not empty then allow player to play again
-
-    if player clicks end turn; skip to enemy turn
+  public void resetEnergy() {
+    Energy = MaxEnergy
+  }
   
-    increment TurnCount
-
-  if turncount % 2 = 0; do enemy turn
-    check if enemy drawing deck has cards
-    if not reshuffle discard pile and set as drawing deck
-    if has cards; continue
-
-    Random Select card from enemy hand
-    if card does damage do damage
-    if card does effect do effect
-    spend energy from card
-    add used card to discard pile 
-    add card from drawing deck to hand
+  public boolean spendEnergy(int Eamount) {
+    if (energy >= Eamount) {
+      energy -= Eamount;
+      return true;
+    }
     
-    check if player energy is empty
-    if; energy is empty then end player turn
-    else; energy is not empty then allow player to play again
+    return false;
+  }
 
-    increment TurnCount
-    rerun loop
+  private void CheckCombatStatus() {
+    if (player.getHealth() <= 0) {
+      combatActive = false;
+      //lose interface
+      return;
+    }
+
+    enemycount = 0;
+    for (int i = 0; i < enemies.size(); i++) {
+      if (enemies.get(i).getHealth() > 0) {
+        enemyCount++;
+      }
+    }
+
+    if (enemyCount == 0) {
+      combatActive = false;
+      calcRewards();
+      //win interface
+    }
+  }
+
+  public void takeDamage(int damage) {
+    health -= damage;
+
+    if (health < 0) {
+      health = 0;
+    }
+  }
+
+  public void heal(int amount) {
+    health += amount;
+
+    if health > maxHealth) {
+      health = maxHealth;
+    }
+  }
+
+  //actual combat methods
+  public CombatLog(Player player, ArrayList<Enemy> enemies) {
+    this.player = player;
+    this.enemies = enemies;
+    roundCount = 1;
+    combatActive = true;
+  }
+  
+  public void CurrCombat() {
+    while (combatActive == true) {
+      CheckCombatStatus();
+      
+      if (combatActive == false) {
+        break;
+      }
+
+      System.out.print(RoundCount);
+      PlayerTurn();
+      CheckCombatStatus();
+      if (!combatActive) {
+        return;
+      }
+      
+      EnemyTurn();
+      CheckCombatStatus();
+      if (!combatActive) {
+        return;
+      }
+      roundCount++
+    }
+  }
+
+  private void PlayerTurn() {
+    player.resetEnergy();
+    player.drawToFour();
+    while (player.getEnergy() > 0) {
+      if (player.hasPlayableCard() == false) {
+        break;
+      }
+      run all combat stuff here
+      play card
+      discard
+      effects
+      all that and more
+
+      CheckCombatStatus();
+      if (!combatActive) {
+        return;
+      }
+    }
+  }
+
+  private void EnemyTurn() {
+    for (int i = 0; i < enemies.size(); i++) {
+      Enemy currEnemy = enemies.get(i);
+      
+      if (currEnemy.getHealth() > 0) {
+        currEnemy.resetEnergy();
+        currEnemy.drawToFour();
+
+        while (currEnemy.getEnergy() > 0) {
+          if (currEnemy.hasPlayableCard() == false) {
+            break;
+          }
+          run all combat stuff here
+          play card
+          discard
+          effects
+          all that and more
+
+          CheckCombatStatus();
+          if (!combatActive) {
+            return;
+          }
+        }
+      }
+    }
+  }
+
+  //post combat methods
+  private void calcRewards() {
+    if (enemyType.equals("skeleton")) {
+      Rand bones 1-10
+      Rand gold 1-10
+      add rewards to rewards array
+    }
+  }
+  
 }
