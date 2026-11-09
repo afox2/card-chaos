@@ -1,0 +1,20 @@
+public class InventoryUI {
+
+ if clicks on inventory; go into inventory
+    load inventory interface
+    show all items owned by player
+    show current deck at top
+    show search filters
+
+    if clicks on item in deck; prompt inspect or remove from deck
+      if inspect; show details of item
+      if clicks remove; remove from current deck
+    if clicks on item in inventory; prompt inspect or add to deck
+      if inspect; show details of item
+      if clicks add; check if deck full
+        if deck full; prompt to remove card from current deck
+        if deck not full; add card to current deck
+
+
+
+}
