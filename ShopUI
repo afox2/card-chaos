@@ -1,15 +1,54 @@
+import java.util.ArrayList;
+
 public class Shop {
+//variables and constructor
+  private Player player;
+  private ArrayList<Item> shopItems;
 
-  if clicks on shop; go into shop
-    load shop interface
-    if clicks on item; show options for item--buy, inspect, etc.
-      if clicks buy
-        if gold >= item val, add item to inventory,
-          check # of item in shop, if > 0, continue display | if <= 0; display sold out
-        if gold < item val; do not buy, display too expensive
-      if clicks inspect; show details of item
-      
-    if clicks on leave shop; go back to main screen
+  public Shop(Player player) {
+    this.player = player;
+    shopItems = new ArrayList<Itmes>();
+  }
 
+//actual shop stuff
+  public void loadItems(Item item) {
+    loads all items to shop
+    3 col, 2 row
+    col 1 = materials -- bones, slime
+    col 2 = cards -- card1, card 2
+    col 3 = rare materials -- diamond, emerald
 
+    row 1, cheaper
+    row 2, more expensive than row 1
+  }
+
+  public boolean buyItem(Item item) {
+//checks if item is in stock and player has enough gold
+    if (item.getAmoount() <= 0) {
+      return false;
+    }
+    if (player.getGold() < item.getValue()) {
+      return false;
+    }
+
+//player has enough gold, buys item, adds to inventory, then lowers stock of item
+    player.setGold(player.getGold() - item.getValue());
+    player.addItem(item)
+    item.setAmount(item.getAmount() - 1);
+
+    return true;
+  }
+  
+  public String inspectItem(Item item) {
+    loads details of item
+    name, description, price, what drops it, what level has that enemy
+  }
+  
+  public boolean checkItemStock(Item item) {
+    if (item.getAmount() > 0) {
+      return true;
+    }
+
+    return false;
+  }
 }
