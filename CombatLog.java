@@ -5,8 +5,19 @@ public class CombatLog {
   private ArrayList<Enemy> enemies;
   private int enemyCount = 0;
   private int[] rewards = new int[5];
+  private int combatResult;
+  public CombatLog(Player player, ArrayList<Enemy> enemies) {
+    this.player = player;
+    this.enemies = enemies;
+    roundCount = 1;
+    combatResult = 0; // still going #
+    combatActive = true;
+  }
 
   //getters & setters
+  public int getCombatResult() {
+    return combatResult;
+  }
   public int getHealth() {
     return health;
   }
@@ -54,8 +65,8 @@ public class CombatLog {
 
   private void CheckCombatStatus() {
     if (player.getHealth() <= 0) {
+      combatResult = 2; // lose #
       combatActive = false;
-      //lose interface
       return;
     }
 
@@ -67,9 +78,9 @@ public class CombatLog {
     }
 
     if (enemyCount == 0) {
+      combatResult = 1; // win #
       combatActive = false;
       calcRewards();
-      //win interface
     }
   }
 
