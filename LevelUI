@@ -1,0 +1,5 @@
+public class InventoryUI {
+  if clicks on forest; start level and combat
+      load level interface
+      load combatLog
+}
