@@ -1,0 +1,15 @@
+public class Shop {
+
+  if clicks on shop; go into shop
+    load shop interface
+    if clicks on item; show options for item--buy, inspect, etc.
+      if clicks buy
+        if gold >= item val, add item to inventory,
+          check # of item in shop, if > 0, continue display | if <= 0; display sold out
+        if gold < item val; do not buy, display too expensive
+      if clicks inspect; show details of item
+      
+    if clicks on leave shop; go back to main screen
+
+
+}
