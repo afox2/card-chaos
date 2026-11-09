@@ -1,0 +1,18 @@
+public class ArmoryUI {
+
+  if clicks on armory; go to armory
+    load armory + inventory interface
+    
+    if clicks on card; prompt to upgrade card or sell card
+      if clicks upgrade; check upgrade material count
+        if materials >= upgrade requirement; upgrade card
+        if materials < upgrade requirement; display not enough
+      if clicks sell card; display gold amount for sale and ask are you sure
+        if yes to sure; sell card, add gold to current gold
+        if no to sure; go back to basic armory interface
+
+  if clicks to view more of world; move camera to show other parts
+
+
+
+}
