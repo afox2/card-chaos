@@ -56,7 +56,7 @@ public class LevelUI {
   public void checkCombatResult() {
     if (combatLog.getCombatResult() == 1) {
       levelsBeaten[selectedLevel - 1] = true;
-      levelActive = false
+      levelActive = false;
     }
     else if (combatLog.getCombatResult() == 2) {
       levelActive = false;

@@ -25,22 +25,22 @@ public class CombatLog {
     return maxHealth;
   }
   public int getEnergy() {
-    return energy
+    return energy;
   }
   public int getMaxEnergy() {
-    return maxEnergy
+    return maxEnergy;
   }
   public void setHealth(int health) {
-    this.health = health
+    this.health = health;
   }
   public void setMaxHealth(int maxHealth) {
-    this.maxHealth = Maxhealth
+    this.maxHealth = Maxhealth;
   }
   public void setEnergy(int energy) {
-    this.energy = energy
+    this.energy = energy;
   }
   public void setMaxEnergy(int maxEnergy) {
-    this.maxEnergy = maxEnergy
+    this.maxEnergy = maxEnergy;
   }
 
   //During Combat action Methods
@@ -51,7 +51,7 @@ public class CombatLog {
   }
   
   public void resetEnergy() {
-    Energy = MaxEnergy
+    Energy = MaxEnergy;
   }
   
   public boolean spendEnergy(int Eamount) {
@@ -95,7 +95,7 @@ public class CombatLog {
   public void heal(int amount) {
     health += amount;
 
-    if health > maxHealth) {
+    if (health > maxHealth) {
       health = maxHealth;
     }
   }
@@ -128,7 +128,7 @@ public class CombatLog {
       if (!combatActive) {
         return;
       }
-      roundCount++
+      roundCount++;
     }
   }
 
@@ -139,11 +139,13 @@ public class CombatLog {
       if (player.hasPlayableCard() == false) {
         break;
       }
+      /*
       run all combat stuff here
       play card
       discard
       effects
       all that and more
+      */
 
       CheckCombatStatus();
       if (!combatActive) {
@@ -164,11 +166,13 @@ public class CombatLog {
           if (currEnemy.hasPlayableCard() == false) {
             break;
           }
+          /*
           run all combat stuff here
           play card
           discard
           effects
           all that and more
+          */
 
           CheckCombatStatus();
           if (!combatActive) {
@@ -182,9 +186,11 @@ public class CombatLog {
   //post combat methods
   private void calcRewards() {
     if (enemyType.equals("skeleton")) {
+      /*
       Rand bones 1-10
       Rand gold 1-10
       add rewards to rewards array
+      */
     }
   }
   

@@ -12,6 +12,7 @@ public class Shop {
 
 //actual shop stuff
   public void loadItems(Item item) {
+    /*
     loads all items to shop
     3 col, 2 row
     col 1 = materials -- bones, slime
@@ -20,6 +21,7 @@ public class Shop {
 
     row 1, cheaper
     row 2, more expensive than row 1
+    */
   }
 
   public boolean buyItem(Item item) {
@@ -33,15 +35,15 @@ public class Shop {
 
 //player has enough gold, buys item, adds to inventory, then lowers stock of item
     player.setGold(player.getGold() - item.getValue());
-    player.addItem(item)
+    player.addItem(item);
     item.setAmount(item.getAmount() - 1);
 
     return true;
   }
   
   public String inspectItem(Item item) {
-    loads details of item
-    name, description, price, what drops it, what level has that enemy
+    //loads details of item
+    //name, description, price, what drops it, what level has that enemy
   }
   
   public boolean checkItemStock(Item item) {

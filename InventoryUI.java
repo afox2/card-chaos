@@ -14,8 +14,8 @@ public class InventoryUI {
  }
 
  public String inspectItem(Item item) {
-  loads details of item
-  name, description, price, what drops it, what level has that enemy
+  //loads details of item
+  //name, description, price, what drops it, what level has that enemy
  }
 
 //deck stuff, size, add, remove
