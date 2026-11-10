@@ -15,6 +15,10 @@ public class Deck {
         this.cards = cards;
     }
 
+    public int getSize() {
+        return cards.size();
+    }
+
     public void addCard(Card card) {
         if (cards.size() < maxSize) {
             cards.push(card);
@@ -38,6 +42,15 @@ public class Deck {
         System.out.println("Deck contents:");
         for (Card card : cards) {
             System.out.println(card);
+        }
+    }
+
+    public Card getCard(int index) {
+        if (index >= 0 && index < cards.size()) {
+            return cards.get(index);
+        } else {
+            System.out.println("Index out of bounds.");
+            return null;
         }
     }
 }

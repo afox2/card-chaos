@@ -40,7 +40,7 @@ public class Player {
     public int getEnergy() {
       return energy;
     }
-    private void takeDamage(int damage){
+    public void takeDamage(int damage){
         int remainingDamage = Math.max(0, damage - armor);
         int absorbed = Math.min(shield, remainingDamage);
 
