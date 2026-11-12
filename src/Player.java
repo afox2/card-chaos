@@ -1,21 +1,37 @@
+import java.util.ArrayList;
+
 public class Player {
+    private String name;
     private int health;
     private int maxHealth;
-    private String name;
     private Deck deck;
-    private Deck discard; //enemy's discard pile
+    private Deck discard; //player's discard pile
+    private ArrayList<Card> hand; //player's shown hand
     private int shield;
     private int energy; //current energy
     private int armor;
-    public Player(String name, int health, Deck deck) {
+    public Player(String name, int health, Deck deck) { //creates player with a preset deck
         this.name = name;
         this.health = health;
-        this.deck = deck; //could set a default deck once we have some cards
         this.maxHealth = health;
-        this.deck = deck;
+        this.deck = deck; //could set a default deck once we have some cards
+        this.discard = new Deck(10);
+        this.hand = new ArrayList<>();
+        this.shield = 0; //place holder number for now
         this.energy = 100; //place holder number for now
         this.armor = 0; //place holder number for now
+    }
+
+    public Player(String name, int health) { //creates player with empty deck
+        this.name = name;
+        this.health = health;
+        this.maxHealth = health;
+        this.deck = new Deck(10); // empty deck
+        this.discard = new Deck(10);
+        this.hand = new ArrayList<>();
         this.shield = 0; //place holder number for now
+        this.energy = 100; //place holder number for now
+        this.armor = 0; //place holder number for now
     }
     public boolean isAlive() {
       return health > 0; 
@@ -61,5 +77,31 @@ public class Player {
     }
     public void resetEnergy(){
         energy = 100;
+    }
+    public void updateHand(){
+      while(hand.size()<4 && deck.getSize()>0){
+        hand.add(deck.getCard());
+      }
+    }
+    //adds card to discard and reshuffles the deck from discard if empty
+    public void toDiscard(Card card) {
+      discard.addCard(card);
+      if(this.deck.getSize()==0){
+        discard.shuffle();
+        this.deck = discard;
+        this.discard = new Deck(10);
+      }
+    }
+    public void useCard(Card card, Enemy enemy){
+        spendEnergy(card.getEnergyCost());
+        if(card.getType().equals(Card.Type.Damage)){
+            enemy.takeDamage(card.getPower()); //for now assume all damage is physical
+        }
+        else if(card.getType().equals(Card.Type.Health)){
+            heal(card.getPower());
+        }
+        else if(card.getType().equals(Card.Type.Block)){
+            addShield(card.getPower());
+        }
     }
 }

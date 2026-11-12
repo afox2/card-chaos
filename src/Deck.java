@@ -54,4 +54,14 @@ public class Deck {
             return null;
         }
     }
+
+    public Card getCard() {
+        if(!cards.isEmpty()){
+            return cards.pop();
+        }
+        else{
+            System.out.println("Deck is empty.");
+            return null;
+        }
+    }
 }
