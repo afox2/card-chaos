@@ -8,6 +8,7 @@ public class Deck {
 
     public Deck(int maxSize) {
         this.maxSize = maxSize;
+        this.cards = new Stack<>();
     }
 
     public Deck(int maxSize, Stack<Card> cards) {

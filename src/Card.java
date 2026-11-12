@@ -53,76 +53,74 @@ public class Card {
    public int getPower() {
       return power;
    }
-}
+   //cards and their info
 
-//cards and their info
+   //Basic Attacks (No Effects)
+   public Card verySmallAttack() {
+      return new Card("001", "Very Small Attack", Card.Type.Damage, Card.DamageType.Physical, Card.BlockType.None, Card.SpecialType.None, 1, 5);
+   }
+   public Card smallAttack() {
+      return new Card("002", "Small Attack", Card.Type.Damage, Card.DamageType.Physical, Card.BlockType.None, Card.SpecialType.None, 5, 15);
+   }
+   public Card normalAttack() {
+      return new Card("003", "Normal Attack", Card.Type.Damage, Card.DamageType.Physical, Card.BlockType.None, Card.SpecialType.None, 10, 30);
+   }
+   public Card heavyAttack() {
+      return new Card("004", "Heavy Attack", Card.Type.Damage, Card.DamageType.Physical, Card.BlockType.None, Card.SpecialType.None, 15, 45);
+   }
 
-//Basic Attacks (No Effects)
-public Card verySmallAttack() { 
-   return new Card("001", "Very Small Attack", Card.Type.Damage, Card.DamageType.Physical, Card.BlockType.None, card.SpecialType.None, 1, 5);
-}
-public Card smallAttack() { 
-   return new Card("002", "Small Attack", Card.Type.Damage, Card.DamageType.Physical, Card.BlockType.None, card.SpecialType.None, 5, 15);
-}
-public Card normalAttack() { 
-   return new Card("003", "Normal Attack", Card.Type.Damage, Card.DamageType.Physical, Card.BlockType.None, card.SpecialType.None, 10, 30);
-}
-public Card heavyAttack() { 
-   return new Card("004", "Heavy Attack", Card.Type.Damage, Card.DamageType.Physical, Card.BlockType.None, card.SpecialType.None, 15, 45);
-}
+   //Healing Cards
+   public Card lesserHealing() {
+      return new Card("005", "Lesser Heal", Card.Type.Health, Card.DamageType.None, Card.BlockType.None, Card.SpecialType.None, 5, 15);
+   }
+   public Card basicHealing() {
+      return new Card("006", "Heal", Card.Type.Health, Card.DamageType.None, Card.BlockType.None, Card.SpecialType.None, 10, 30);
+   }
+   public Card greaterHealing() {
+      return new Card("007", "Greater Heal", Card.Type.Health, Card.DamageType.None, Card.BlockType.None, Card.SpecialType.None, 15, 45);
+   }
 
-//Healing Cards
-public Card lesserHealing() { 
-   return new Card("005", "Lesser Heal", Card.Type.Health, Card.DamageType.None, Card.BlockType.None, card.SpecialType.None, 5, 15);
-}
-public Card basicHealing() { 
-   return new Card("006", "Heal", Card.Type.Health, Card.DamageType.None, Card.BlockType.None, card.SpecialType.None, 10, 30);
-}
-public Card greaterHealing() { 
-   return new Card("007", "Greater Heal", Card.Type.Health, Card.DamageType.None, Card.BlockType.None, card.SpecialType.None, 15, 45);
-}
+   //Defense Cards (Acts like Overshield, Status’ Don’t Activate when Shield is Active)
+   public Card normalShield() {
+      return new Card("008", "Block", Card.Type.Block, Card.DamageType.None, Card.BlockType.Shield, Card.SpecialType.None, 10, 25);
+   }
+   public Card greaterShield() {
+      return new Card("009", "Greater Block", Card.Type.Block, Card.DamageType.None, Card.BlockType.Shield, Card.SpecialType.None, 15, 40);
+   }
 
-//Defense Cards (Acts like Overshield, Status’ Don’t Activate when Shield is Active)
-public Card normalShield() { 
-   return new Card("008", "Block", Card.Type.Block, Card.DamageType.None, Card.BlockType.Shield, card.SpecialType.None, 10, 25);
-}
-public Card greaterShield() { 
-   return new Card("009", "Greater Block", Card.Type.Block, Card.DamageType.None, Card.BlockType.Shield, card.SpecialType.None, 15, 40);
-}
+   //Attack Raising (Happens on Next Turn)
+   public Card lesserAtkInc() {
+      return new Card("010", "Small Attack Increase", Card.Type.Special, Card.DamageType.None, Card.BlockType.None, Card.SpecialType.AttackIncrease, 10, 10);
+   }
+   public Card normalAtkInc() {
+      return new Card("011", "Normal Block", Card.Type.Special, Card.DamageType.None, Card.BlockType.None, Card.SpecialType.AttackIncrease, 20, 20);
+   }
 
-//Attack Raising (Happens on Next Turn)
-public Card lesserAtkInc() { 
-   return new Card("010", "Small Attack Increase", Card.Type.Special, Card.DamageType.None, Card.BlockType.None, card.SpecialType.AttackIncrease, 10, 10);
-}
-public Card normalAtkInc() {
-   return new Card("011", "Normal Block", Card.Type.Special, Card.DamageType.None, Card.BlockType.None, card.SpecialType.AttackIncrease, 20, 20);
-}
+   //Dodge Increase (Only works on first damaging card next turn)
+   public Card normalDodgeInc() {
+      return new Card("012", "Dodge Increase", Card.Type.Special, Card.DamageType.None, Card.BlockType.None, Card.SpecialType.DodgeIncrease, 15, 20);
+   }
 
-//Dodge Increase (Only works on first damaging card next turn)
-public Card normalDodgeInc() { 
-   return new Card("012", "Dodge Increase", Card.Type.Special, Card.DamageType.None, Card.BlockType.None, card.SpecialType.DodgeIncrease, 15, 20);
+   //Special Effects
+   public Card Fireball() {
+      return new Card("013", "Fireball", Card.Type.Damage, Card.DamageType.Burn, Card.BlockType.None, Card.SpecialType.None, 30, 55);
+   }
+   public Card lightningBolt() {
+      return new Card("014", "Lightning Bolt", Card.Type.Damage, Card.DamageType.Static, Card.BlockType.None, Card.SpecialType.None, 15, 45);
+   }
+   public Card waterSplash() {
+      return new Card("015", "Water Splash", Card.Type.Special, Card.DamageType.None, Card.BlockType.None, Card.SpecialType.Water, 10, 0);
+   }
+   public Card poisonDart() {
+      return new Card("016", "Poison Dart", Card.Type.Damage, Card.DamageType.Poison, Card.BlockType.None, Card.SpecialType.None, 20, 20);
+   }
+   public Card curseEnemy() {
+      return new Card("017", "Curse", Card.Type.Special, Card.DamageType.None, Card.BlockType.None, Card.SpecialType.Curse, 20, 0);
+   }
+   public Card blessPlayer() {
+      return new Card("018", "Blessing", Card.Type.Special, Card.DamageType.None, Card.BlockType.None, Card.SpecialType.Bless, 15, 0);
+   }
 }
-
-//Special Effects
-public Card Fireball() { 
-   return new Card("013", "Fireball", Card.Type.Damage, Card.DamageType.Burn, Card.BlockType.None, card.SpecialType.None, 30, 55);
-}
-public Card lightningBolt() { 
-   return new Card("014", "Lightning Bolt", Card.Type.Damage, Card.DamageType.Static, Card.BlockType.None, card.SpecialType.None, 15, 45);
-}
-public Card waterSplash() { 
-   return new Card("015", "Water Splash", Card.Type.Special, Card.DamageType.Water, Card.BlockType.None, card.SpecialType.Water, 10, 0);
-}
-public Card poisonDart() { 
-   return new Card("016", "Poison Dart", Card.Type.Damage, Card.DamageType.Poison, Card.BlockType.None, card.SpecialType.None, 20, 20);
-}
-public Card curseEnemy() { 
-   return new Card("017", "Curse", Card.Type.Special, Card.DamageType.Curse, Card.BlockType.None, card.SpecialType.Curse, 20, 0);
-}
-public Card blessPlayer() { 
-   return new Card("018", "Blessing", Card.Type.Special, Card.DamageType.Bless, Card.BlockType.None, card.SpecialType.Bless, 15, 0);
-}
-
 
 
 

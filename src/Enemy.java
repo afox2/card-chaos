@@ -63,10 +63,10 @@ public class Enemy {
     public void resetEnergy(){
         energy = 100;
     }
-    private void useCard(Card card){
+    private void useCard(Card card, Player player){
         spendEnergy(card.getEnergyCost());
         if(card.getType().equals(Card.Type.Damage)){
-            Player.takeDamage(card.getPower()); //for now assume all damage is physical
+            player.takeDamage(card.getPower()); //for now assume all damage is physical
         }
         else if(card.getType().equals(Card.Type.Health)){
             heal(card.getPower());
@@ -75,8 +75,8 @@ public class Enemy {
             addShield(card.getPower());
         }
     }
-    private void drawCard(){
+    private void drawCard(Player player){
         int rand = new Random().nextInt(deck.getSize());
-        useCard(deck.getCard(rand));
+        useCard(deck.getCard(rand), player);
     }
 }
