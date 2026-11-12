@@ -1,26 +1,31 @@
 public class Card {
    public enum Type{
-      Damage, Health, Block
+      Damage, Health, Block, Special
    }
    public enum DamageType{
-      Poison, Burn, Stun, Electric, Physical, None
+      Poison, Burn, Stun, Static, Physical, None
    }
    public enum BlockType{
       Shield, Armor, Water, None
+   }
+   public enum SpecialType {
+      AttackIncrease, DodgeIncrease, Water, Curse, Bless, None
    }
    private final String id;  //distinguish a card
    private final String name; //card name
    private final Type type; //card type
    private final DamageType damageType; //damage type
    private final BlockType blockType; //block type
+   private final SpecialType specialType; // if card does obscure effects
    private final int energyCost; //enery cost
    private final int power; //strength of the card
-   public Card(String id, String name, Type type, DamageType damageType, BlockType blockType, int energyCost, int power) {
+   public Card(String id, String name, Type type, DamageType damageType, BlockType blockType, SpecialType specialType, int energyCost, int power) {
       this.id = id;
       this.name = name;
       this.type = type;
       this.damageType = damageType;
       this.blockType = blockType;
+      this.specialType = specialType;
       this.energyCost = energyCost;
       this.power = power;
    }
@@ -39,6 +44,9 @@ public class Card {
    public BlockType getBlockType() {
       return blockType;
    }
+   public SpecialType getSpecialType() {
+      return specialType;
+   }
    public int getEnergyCost() {
       return energyCost;
    }
@@ -51,93 +59,72 @@ public class Card {
 
 //Basic Attacks (No Effects)
 public Card verySmallAttack() { 
-   this.damage = 5;
-   this.energyCost = 1;
+   return new Card("001", "Very Small Attack", Card.Type.Damage, Card.DamageType.Physical, Card.BlockType.None, card.SpecialType.None, 1, 5);
 }
 public Card smallAttack() { 
-   this.damage = 15;
-   this.energyCost = 5;
+   return new Card("002", "Small Attack", Card.Type.Damage, Card.DamageType.Physical, Card.BlockType.None, card.SpecialType.None, 5, 15);
 }
-public Card NormalAttack() { 
-   this.damage = 30;
-   this.energyCost = 10;
+public Card normalAttack() { 
+   return new Card("003", "Normal Attack", Card.Type.Damage, Card.DamageType.Physical, Card.BlockType.None, card.SpecialType.None, 10, 30);
 }
-public Card HeavyAttack() { 
-   this.damage = 45;
-   this.energyCost = 15;
+public Card heavyAttack() { 
+   return new Card("004", "Heavy Attack", Card.Type.Damage, Card.DamageType.Physical, Card.BlockType.None, card.SpecialType.None, 15, 45);
 }
 
 //Healing Cards
 public Card lesserHealing() { 
-   this.heal = 15;
-   this.energyCost = 5;
+   return new Card("005", "Lesser Heal", Card.Type.Health, Card.DamageType.None, Card.BlockType.None, card.SpecialType.None, 5, 15);
 }
 public Card basicHealing() { 
-   this.heal = 30;
-   this.energyCost = 10;
+   return new Card("006", "Heal", Card.Type.Health, Card.DamageType.None, Card.BlockType.None, card.SpecialType.None, 10, 30);
 }
 public Card greaterHealing() { 
-   this.heal = 45;
-   this.energyCost = 15;
+   return new Card("007", "Greater Heal", Card.Type.Health, Card.DamageType.None, Card.BlockType.None, card.SpecialType.None, 15, 45);
 }
 
 //Defense Cards (Acts like Overshield, Status’ Don’t Activate when Shield is Active)
 public Card normalShield() { 
-   this.shieldIncrease = 25;
-   this.energyCost = 10;
+   return new Card("008", "Block", Card.Type.Block, Card.DamageType.None, Card.BlockType.Shield, card.SpecialType.None, 10, 25);
 }
 public Card greaterShield() { 
-   this.shieldIncrease = 40;
-   this.energyCost = 15;
+   return new Card("009", "Greater Block", Card.Type.Block, Card.DamageType.None, Card.BlockType.Shield, card.SpecialType.None, 15, 40);
 }
 
 //Attack Raising (Happens on Next Turn)
 public Card lesserAtkInc() { 
-   this.attackIncrease = 10;
-   this.energyCost = 10;
+   return new Card("010", "Small Attack Increase", Card.Type.Special, Card.DamageType.None, Card.BlockType.None, card.SpecialType.AttackIncrease, 10, 10);
 }
-public Card normalAtkInc() { 
-   this.attackIncrease = 20;
-   this.energyCost = 20;
+public Card normalAtkInc() {
+   return new Card("011", "Normal Block", Card.Type.Special, Card.DamageType.None, Card.BlockType.None, card.SpecialType.AttackIncrease, 20, 20);
 }
 
 //Dodge Increase (Only works on first damaging card next turn)
 public Card normalDodgeInc() { 
-   this.dodgeChance = 20;
-   this.energyCost = 15;
+   return new Card("012", "Dodge Increase", Card.Type.Special, Card.DamageType.None, Card.BlockType.None, card.SpecialType.DodgeIncrease, 15, 20);
 }
 
 //Special Effects
 public Card Fireball() { 
-   this.damage = 55;
-   this.damageType = "burn";
-   this.energyCost = 30;
+   return new Card("013", "Fireball", Card.Type.Damage, Card.DamageType.Burn, Card.BlockType.None, card.SpecialType.None, 30, 55);
 }
 public Card lightningBolt() { 
-   this.damage = 45;
-   this.damageType = "static";
-   this.energyCost = 15;
+   return new Card("014", "Lightning Bolt", Card.Type.Damage, Card.DamageType.Static, Card.BlockType.None, card.SpecialType.None, 15, 45);
 }
 public Card waterSplash() { 
-   this.damage = 0;
-   this.damageType = "water";
-   this.energyCost = 10;
+   return new Card("015", "Water Splash", Card.Type.Special, Card.DamageType.Water, Card.BlockType.None, card.SpecialType.Water, 10, 0);
 }
 public Card poisonDart() { 
-   this.damage = 20;
-   this.damageType = "poison";
-   this.energyCost = 20;
+   return new Card("016", "Poison Dart", Card.Type.Damage, Card.DamageType.Poison, Card.BlockType.None, card.SpecialType.None, 20, 20);
 }
 public Card curseEnemy() { 
-   this.damage = 0;
-   this.damageType = "cursed";
-   this.energyCost = 20;
+   return new Card("017", "Curse", Card.Type.Special, Card.DamageType.Curse, Card.BlockType.None, card.SpecialType.Curse, 20, 0);
 }
 public Card blessPlayer() { 
-   this.damage = 0;
-   this.damageType = "blessed";
-   this.energyCost = 15;
+   return new Card("018", "Blessing", Card.Type.Special, Card.DamageType.Bless, Card.BlockType.None, card.SpecialType.Bless, 15, 0);
 }
+
+
+
 
 /*
 Fire - When burning taking 20 damage per turn (up to 2 stacks), lasts 3 turns
@@ -147,10 +134,3 @@ Poison - When poisoned take 5 damage, doubling every turn (ex: 5, 10, 20, 40), l
 Cursed - Increase next turn’s incoming damage by 2x
 Blessed - Reduce next turn’s incoming damage by half
 */
-
-
-
-
-
-
-
