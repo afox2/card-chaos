@@ -11,8 +11,8 @@ public class Panel extends JPanel implements ActionListener {
     // delay is the number of ms between each frame
     // window length and height are the dimensions of the image that gets drawn to the frame
     static final int DELAY = 20;
-    static final int WINDOW_WIDTH = 32 * 16;
-    static final int WINDOW_HEIGHT = 32 * 9;
+    static final int WINDOW_WIDTH = 30 * 16;
+    static final int WINDOW_HEIGHT = 30 * 9;
     static int frame = 0;
     Timer timer;
 
@@ -43,15 +43,20 @@ public class Panel extends JPanel implements ActionListener {
         // its dimensions are currently 512x288
         BufferedImage img = new BufferedImage(WINDOW_WIDTH,WINDOW_HEIGHT,BufferedImage.TYPE_INT_RGB);
         Graphics2D g2d = img.createGraphics();
-        g2d.setColor(Color.gray);
-        g2d.fillRect(0,0,512,288);
-        g2d.setColor(Color.white);
-        g2d.drawRect(0,0,511,287);
 
-        g2d = drawLittleGuy(g2d);
+        g2d = drawMap(g2d);
+        
+
+        //g2d = drawLittleGuy(g2d);
 
         g2d.dispose();
         drawFrame(g, img);
+    }
+
+    private Graphics2D drawMap(Graphics2D g2d) throws IOException {
+        BufferedImage map = ImageIO.read(getClass().getResourceAsStream("/img/battles/forestBattle160x90.png"));
+        g2d.drawImage(map, 0, 0, WINDOW_WIDTH, WINDOW_HEIGHT, null);
+        return g2d;
     }
 
     private Graphics2D drawLittleGuy(Graphics2D g2d) throws IOException {
