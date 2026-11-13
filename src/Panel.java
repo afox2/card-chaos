@@ -15,6 +15,8 @@ public class Panel extends JPanel implements ActionListener {
     static final int WINDOW_HEIGHT = 30 * 9;
     static int frame = 0;
     Timer timer;
+    Player player;
+    Enemy enemy;
 
     Panel() {
         this.setPreferredSize(new Dimension(WINDOW_WIDTH,WINDOW_HEIGHT));
@@ -41,10 +43,11 @@ public class Panel extends JPanel implements ActionListener {
     public void draw(Graphics g) throws IOException {
         // img is what gets pasted into the window every frame, edit that right before g2d.dispose() to change what gets drawn
         // its dimensions are currently 512x288
-        BufferedImage img = new BufferedImage(WINDOW_WIDTH,WINDOW_HEIGHT,BufferedImage.TYPE_INT_RGB);
+        BufferedImage img = new BufferedImage(WINDOW_WIDTH / 3,WINDOW_HEIGHT / 3,BufferedImage.TYPE_INT_RGB);
         Graphics2D g2d = img.createGraphics();
 
         g2d = drawMap(g2d);
+        g2d = drawCharacters(g2d);
         
 
         //g2d = drawLittleGuy(g2d);
@@ -55,7 +58,19 @@ public class Panel extends JPanel implements ActionListener {
 
     private Graphics2D drawMap(Graphics2D g2d) throws IOException {
         BufferedImage map = ImageIO.read(getClass().getResourceAsStream("/img/battles/forestBattle160x90.png"));
-        g2d.drawImage(map, 0, 0, WINDOW_WIDTH, WINDOW_HEIGHT, null);
+        g2d.drawImage(map, 0, 0, WINDOW_WIDTH / 3, WINDOW_HEIGHT / 3, null);
+        return g2d;
+    }
+
+    private Graphics2D drawCharacters(Graphics2D g2d) throws IOException {
+        if (player != null) {
+            BufferedImage playerSprite = player.getPlayerSprite(3, frame / 10);
+            g2d.drawImage(playerSprite, 10, 10,playerSprite.getWidth(),playerSprite.getHeight(),this);
+        }
+        if (enemy != null) {
+            BufferedImage enemySprite = enemy.getPlayerSprite(3, frame / 10);
+            g2d.drawImage(enemySprite, 125, 30,enemySprite.getWidth(),enemySprite.getHeight(),this);
+        }
         return g2d;
     }
 
@@ -89,6 +104,8 @@ public class Panel extends JPanel implements ActionListener {
     @Override
     public void actionPerformed(ActionEvent e) {
         // everything here executes each frame, so put the method calls and stuff here
+        player = new Player("Player", 100);
+        enemy = new Enemy("Slime", 100);
 
         revalidate();
         repaint();

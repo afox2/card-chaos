@@ -1,3 +1,5 @@
+import java.awt.image.BufferedImage;
+import java.io.IOException;
 import java.util.ArrayList;
 
 public class Player {
@@ -10,6 +12,7 @@ public class Player {
     private int shield;
     private int energy; //current energy
     private int armor;
+    private SpriteSheet[] sprites = new SpriteSheet[4];
     public Player(String name, int health, Deck deck) { //creates player with a preset deck
         this.name = name;
         this.health = health;
@@ -20,6 +23,7 @@ public class Player {
         this.shield = 0; //place holder number for now
         this.energy = 100; //place holder number for now
         this.armor = 0; //place holder number for now
+        loadSprites(name.toLowerCase());
     }
 
     public Player(String name, int health) { //creates player with empty deck
@@ -32,7 +36,27 @@ public class Player {
         this.shield = 0; //place holder number for now
         this.energy = 100; //place holder number for now
         this.armor = 0; //place holder number for now
+        loadSprites(name.toLowerCase());
     }
+
+    private void loadSprites(String name) {
+      switch (name) {
+        case "player":
+          sprites[0] = new SpriteSheet("/img/player/playerAction24x44.png", 1, 6);
+
+
+          sprites[3] = new SpriteSheet("img/player/playerIdle20x44.png", 1, 4);
+          break;
+        case "slime":
+
+
+
+          sprites[3] = new SpriteSheet("img/enemies/slime/slimeIdle19x19.png", 1, 4);
+          break;
+      }
+      
+    }
+
     public boolean isAlive() {
       return health > 0; 
     }
@@ -103,5 +127,13 @@ public class Player {
         else if(card.getType().equals(Card.Type.Block)){
             addShield(card.getPower());
         }
+    }
+
+    public BufferedImage getPlayerSprite(int state, int frame) throws IOException {
+      switch (state) {
+        case 3: // idle
+          return sprites[3].getSprite(frame);
+      }
+      return null;
     }
 }
