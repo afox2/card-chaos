@@ -69,6 +69,10 @@ public class Player {
       return health;
     }
 
+    public int getMaxHealth() {
+      return maxHealth;
+    }
+
     public int getShield() {
       return shield;
     }
