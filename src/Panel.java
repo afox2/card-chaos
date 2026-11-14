@@ -17,12 +17,16 @@ public class Panel extends JPanel implements ActionListener {
     Timer timer;
     Player player;
     Enemy enemy;
+    public static boolean click = false;
+    public static int mouseX = 0;
+    public static int mouseY = 0;
 
     Panel() {
         this.setPreferredSize(new Dimension(WINDOW_WIDTH,WINDOW_HEIGHT));
         this.setBackground(Color.black);
         this.setFocusable(true);
         this.addKeyListener(new Listener());
+        this.addMouseListener(new MouseListen());
         start();
     }
 
@@ -122,11 +126,37 @@ public class Panel extends JPanel implements ActionListener {
             enemy = new Enemy("Slime", 100);
         }
 
+        if (click) {
+            enemy.takeDamage(10);
+            click = false;
+            System.out.println("Enemy HP: " + enemy.getHealth());
+        }
+
         revalidate();
         repaint();
         frame++;
     }
     
+}
+
+class MouseListen extends JFrame implements MouseListener {
+    public void mouseClicked(MouseEvent e) {
+        
+    }
+    public void mousePressed(MouseEvent e) {
+        Panel.click = true;
+        Panel.mouseX = e.getX();
+        Panel.mouseY = e.getY();
+    }
+    public void mouseReleased(MouseEvent e) {
+        
+    }
+    public void mouseEntered(MouseEvent e) {
+        
+    }
+    public void mouseExited(MouseEvent e) {
+        
+    }
 }
 
 class Listener extends KeyAdapter {
