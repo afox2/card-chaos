@@ -11,16 +11,22 @@ public class Panel extends JPanel implements ActionListener {
     // delay is the number of ms between each frame
     // window length and height are the dimensions of the image that gets drawn to the frame
     static final int DELAY = 20;
-    static final int WINDOW_WIDTH = 32 * 16;
-    static final int WINDOW_HEIGHT = 32 * 9;
+    static final int WINDOW_WIDTH = 30 * 16;
+    static final int WINDOW_HEIGHT = 30 * 9;
     static int frame = 0;
     Timer timer;
+    Player player;
+    Enemy enemy;
+    public static boolean click = false;
+    public static int mouseX = 0;
+    public static int mouseY = 0;
 
     Panel() {
         this.setPreferredSize(new Dimension(WINDOW_WIDTH,WINDOW_HEIGHT));
         this.setBackground(Color.black);
         this.setFocusable(true);
         this.addKeyListener(new Listener());
+        this.addMouseListener(new MouseListen());
         start();
     }
 
@@ -41,17 +47,46 @@ public class Panel extends JPanel implements ActionListener {
     public void draw(Graphics g) throws IOException {
         // img is what gets pasted into the window every frame, edit that right before g2d.dispose() to change what gets drawn
         // its dimensions are currently 512x288
-        BufferedImage img = new BufferedImage(WINDOW_WIDTH,WINDOW_HEIGHT,BufferedImage.TYPE_INT_RGB);
+        BufferedImage img = new BufferedImage(WINDOW_WIDTH / 3,WINDOW_HEIGHT / 3,BufferedImage.TYPE_INT_RGB);
         Graphics2D g2d = img.createGraphics();
-        g2d.setColor(Color.gray);
-        g2d.fillRect(0,0,512,288);
-        g2d.setColor(Color.white);
-        g2d.drawRect(0,0,511,287);
 
-        g2d = drawLittleGuy(g2d);
+        g2d = drawMap(g2d);
+        g2d = drawCharacters(g2d);
+        g2d = drawUI(g2d);
+        
+
+        //g2d = drawLittleGuy(g2d);
 
         g2d.dispose();
         drawFrame(g, img);
+    }
+
+    private Graphics2D drawMap(Graphics2D g2d) throws IOException {
+        BufferedImage map = ImageIO.read(getClass().getResourceAsStream("/img/battles/forestBattle160x90.png"));
+        g2d.drawImage(map, 0, 0, WINDOW_WIDTH / 3, WINDOW_HEIGHT / 3, null);
+        return g2d;
+    }
+
+    private Graphics2D drawCharacters(Graphics2D g2d) throws IOException {
+        if (player != null) {
+            BufferedImage playerSprite = player.getPlayerSprite(3, frame / 10);
+            g2d.drawImage(playerSprite, 10, 10,this);
+        }
+        if (enemy != null) {
+            BufferedImage enemySprite = enemy.getPlayerSprite(3, frame / 10);
+            g2d.drawImage(enemySprite, 125, 30,this);
+        }
+        return g2d;
+    }
+
+    private Graphics2D drawUI(Graphics2D g2d) throws IOException {
+        BufferedImage healthBar = ImageIO.read(getClass().getResourceAsStream("/img/battles/HPBar160x7.png"));
+        g2d.drawImage(healthBar, 0, 0, null);
+        g2d.setColor(Color.RED);
+        g2d.fillRect(11, 1, (int)(65 * ((double)player.getHealth() / player.getMaxHealth())), 5);
+        int enemyHP = (int)(65 * ((double)enemy.getHealth() / enemy.getMaxHealth()));
+        g2d.fillRect(149 - enemyHP, 1, enemyHP, 5);
+        return g2d;
     }
 
     private Graphics2D drawLittleGuy(Graphics2D g2d) throws IOException {
@@ -84,12 +119,44 @@ public class Panel extends JPanel implements ActionListener {
     @Override
     public void actionPerformed(ActionEvent e) {
         // everything here executes each frame, so put the method calls and stuff here
+        if (player == null) {
+            player = new Player("Player", 100);
+        }
+        if (enemy == null) {
+            enemy = new Enemy("Slime", 100);
+        }
+
+        if (click) {
+            enemy.takeDamage(10);
+            click = false;
+            System.out.println("Enemy HP: " + enemy.getHealth());
+        }
 
         revalidate();
         repaint();
         frame++;
     }
     
+}
+
+class MouseListen extends JFrame implements MouseListener {
+    public void mouseClicked(MouseEvent e) {
+        
+    }
+    public void mousePressed(MouseEvent e) {
+        Panel.click = true;
+        Panel.mouseX = e.getX();
+        Panel.mouseY = e.getY();
+    }
+    public void mouseReleased(MouseEvent e) {
+        
+    }
+    public void mouseEntered(MouseEvent e) {
+        
+    }
+    public void mouseExited(MouseEvent e) {
+        
+    }
 }
 
 class Listener extends KeyAdapter {

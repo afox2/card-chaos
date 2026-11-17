@@ -1,6 +1,7 @@
 public class Enemy extends Player{
     public Enemy(String name, int health) {
         super(name, health, new Deck(10));
+        
     }
 
     public void useCard(Card card, Player player){
