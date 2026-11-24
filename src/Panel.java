@@ -54,8 +54,7 @@ public class Panel extends JPanel implements ActionListener {
         g2d = drawCharacters(g2d);
         g2d = drawUI(g2d);
         
-
-        //g2d = drawLittleGuy(g2d);
+        
 
         g2d.dispose();
         drawFrame(g, img);
