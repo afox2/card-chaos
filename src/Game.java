@@ -1,6 +1,9 @@
+import java.awt.image.BufferedImage;
+import java.io.IOException;
+
 public class Game {
     private static Player player;
-    private static char state;
+    private static char gameState;
     /*
     c = combat
     m = map
@@ -9,17 +12,21 @@ public class Game {
 
     public static void init() {
         player = new Player("Player", 100);
-        state = 'm';
+        gameState = 'm';
     }
 
     public static void click(boolean left, int x, int y) {
-        switch (state) {
+        switch (gameState) {
             case 'c':
 
             case 'm':
 
             case 's':
-                
+
         }
+    }
+
+    public static Player getPlayer() {
+        return player;
     }
 }
