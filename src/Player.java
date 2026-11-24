@@ -6,6 +6,7 @@ public class Player {
     private String name;
     private int health;
     private int maxHealth;
+    private int money;
     private Deck deck;
     private Deck discard; //player's discard pile
     private ArrayList<Card> hand; //player's shown hand
@@ -17,6 +18,7 @@ public class Player {
         this.name = name;
         this.health = health;
         this.maxHealth = health;
+        this.money = 0;
         this.deck = deck; //could set a default deck once we have some cards
         this.discard = new Deck(10);
         this.hand = new ArrayList<>();
@@ -73,6 +75,10 @@ public class Player {
       return maxHealth;
     }
 
+    public int getMoney() {
+      return money;
+    }
+
     public int getShield() {
       return shield;
     }
@@ -93,6 +99,12 @@ public class Player {
     }
     public void heal(int amount) {
         health = Math.min(maxHealth, health + amount); // ensure health does not exceed max health
+    }
+    public void addMoney(int amount){
+      money +=amount;
+    }
+    public void spendMoney(int amount){
+      money -= amount;
     }
     public void addShield(int amount){
         shield += amount;
