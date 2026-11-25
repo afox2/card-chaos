@@ -27,6 +27,7 @@ public class Panel extends JPanel implements ActionListener {
         this.setFocusable(true);
         this.addKeyListener(new Listener());
         this.addMouseListener(new MouseListen());
+        Game.init();
         start();
     }
 
@@ -55,7 +56,6 @@ public class Panel extends JPanel implements ActionListener {
         g2d = drawUI(g2d);
         
 
-        //g2d = drawLittleGuy(g2d);
 
         g2d.dispose();
         drawFrame(g, img);
@@ -68,10 +68,9 @@ public class Panel extends JPanel implements ActionListener {
     }
 
     private Graphics2D drawCharacters(Graphics2D g2d) throws IOException {
-        if (player != null) {
-            BufferedImage playerSprite = player.getPlayerSprite(3, frame / 10);
-            g2d.drawImage(playerSprite, 10, 10,this);
-        }
+        BufferedImage playerSprite = player.getPlayerSprite(3, frame / 10);
+        g2d.drawImage(playerSprite, 10, 10,this);
+
         if (enemy != null) {
             BufferedImage enemySprite = enemy.getPlayerSprite(3, frame / 10);
             g2d.drawImage(enemySprite, 125, 30,this);
@@ -119,9 +118,7 @@ public class Panel extends JPanel implements ActionListener {
     @Override
     public void actionPerformed(ActionEvent e) {
         // everything here executes each frame, so put the method calls and stuff here
-        if (player == null) {
-            player = new Player("Player", 100);
-        }
+        player = Game.getPlayer();
         if (enemy == null) {
             enemy = new Enemy("Slime", 100);
         }
