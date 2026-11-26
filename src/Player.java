@@ -90,6 +90,31 @@ public class Player {
     public int getEnergy() {
       return energy;
     }
+
+    public Deck getDeck() {
+      return deck;
+    }
+
+    public Deck getDiscard() {
+      return discard;
+    }
+
+    public ArrayList<Card> getHand() {
+      return hand;
+    }
+
+    void setStats(int health, int money, int shield, int armor, int energy) {
+      this.health = health;
+      this.money = money;
+      this.shield = shield;
+      this.armor = armor;
+      this.energy = energy;
+    }
+
+    void setDiscard(Deck discard) {
+      this.discard = discard;
+    }
+
     public void takeDamage(int damage){
         int remainingDamage = Math.max(0, damage - armor);
         int absorbed = Math.min(shield, remainingDamage);

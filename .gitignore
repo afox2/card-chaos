@@ -1,2 +1,6 @@
 *.class
 bin/
+save.db
+save.db-journal
+save.db-wal
+save.db-shm

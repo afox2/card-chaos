@@ -29,4 +29,8 @@ public class Game {
     public static Player getPlayer() {
         return player;
     }
+
+    static void setPlayer(Player player) {
+        Game.player = player;
+    }
 }

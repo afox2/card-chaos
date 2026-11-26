@@ -20,6 +20,10 @@ public class Deck {
         return cards.size();
     }
 
+    public int getMaxSize() {
+        return maxSize;
+    }
+
     public void addCard(Card card) {
         if (cards.size() < maxSize) {
             cards.push(card);
