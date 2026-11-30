@@ -11,8 +11,18 @@ public class Game {
     */
 
     public static void init() {
-        player = new Player("Player", 100);
+        player = new Player("Player", 100, createPlaceholderDeck());
         gameState = 'm';
+    }
+
+    private static Deck createPlaceholderDeck() {
+        Deck deck = new Deck(10);
+        deck.addCard(Card.verySmallAttack());
+        deck.addCard(Card.lesserHealing());
+        deck.addCard(Card.normalShield());
+        deck.addCard(Card.Fireball());
+        deck.shuffle();
+        return deck;
     }
 
     public static void click(boolean left, int x, int y) {
