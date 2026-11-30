@@ -41,10 +41,22 @@ public class Shop {
     return true;
   }
   
-  public String inspectItem(Item item) {
-    //loads details of item
-    //name, description, price, what drops it, what level has that enemy
+ public String inspectItem(Item item) {
+  if (item == null) {
+   return "No item selected";
   }
+
+  if (item.getType().equals("Material")) {
+   MaterialType material = (MaterialType) item;
+   String details = "";
+
+   details += "Name: " + material.getName() + "/n";
+   details += "Description: " + material.getDescription() + "/n";
+   details += "Value: " + material.getValue() + "/n";
+   details += "Rarity: " + material.getRarity() + "/n";
+   return details;
+  }
+ }
   
   public boolean checkItemStock(Item item) {
     if (item.getAmount() > 0) {
