@@ -93,11 +93,12 @@ public class Panel extends JPanel implements ActionListener {
     }
 
     private Graphics2D drawCards(Graphics2D g2d) {
-        ArrayList<Card> cards = Game.getCards();
-        int size = cards.size();
-        System.out.println(size);
-        for (int i = 0; i < size; i++) {
-            g2d.drawImage(cards.get(i).getSprite(), i * 24 + 3, 61, null);
+        ArrayList<Card> hand = Game.getCards();
+        for (int i = 0; i < hand.size(); i++) {
+            g2d.drawImage(hand.get(i).getSprite(), i * 18 + 21, 61, null);
+        }
+        for (int i = 0; i < Game.getDeckSize(); i++) {
+            g2d.drawImage(Game.getTopCard(), 3, 61 - i * 2, null);
         }
         return g2d;
     }

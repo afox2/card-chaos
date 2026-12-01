@@ -37,12 +37,23 @@ public class Game {
         return player.getHand();
     }
 
+    public static int getDeckSize() {
+        return player.getDeck().getSize();
+    }
+
+    public static BufferedImage getTopCard() {
+        return player.getDeck().peek().getSprite();
+    }
+
     private static Deck createPlaceholderDeck() {
         Deck deck = new Deck(10);
         deck.addCard(Card.verySmallAttack());
         deck.addCard(Card.lesserHealing());
         deck.addCard(Card.normalShield());
         deck.addCard(Card.Fireball());
+        for (int i = 0; i < 6; i++) {
+            deck.addCard(Card.basicHealing());
+        }
         deck.shuffle();
         return deck;
     }

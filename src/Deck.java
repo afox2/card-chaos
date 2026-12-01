@@ -68,4 +68,8 @@ public class Deck {
             return null;
         }
     }
+
+    public Card peek() {
+        return cards.peek();
+    }
 }
