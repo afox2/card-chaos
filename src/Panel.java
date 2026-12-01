@@ -2,6 +2,7 @@ import java.awt.*;
 import java.awt.event.*;
 import java.awt.image.BufferedImage;
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.Stack;
 
 import javax.imageio.ImageIO;
@@ -51,9 +52,12 @@ public class Panel extends JPanel implements ActionListener {
         BufferedImage img = new BufferedImage(WINDOW_WIDTH / 3,WINDOW_HEIGHT / 3,BufferedImage.TYPE_INT_RGB);
         Graphics2D g2d = img.createGraphics();
 
-        g2d = drawMap(g2d);
-        g2d = drawCharacters(g2d);
-        g2d = drawUI(g2d);
+        if (Game.getGameState() == 'c') {
+            g2d = drawMap(g2d);
+            g2d = drawCharacters(g2d);
+            g2d = drawUI(g2d);
+            g2d = drawCards(g2d);
+        }
         
 
 
@@ -85,6 +89,16 @@ public class Panel extends JPanel implements ActionListener {
         g2d.fillRect(11, 1, (int)(65 * ((double)player.getHealth() / player.getMaxHealth())), 5);
         int enemyHP = (int)(65 * ((double)enemy.getHealth() / enemy.getMaxHealth()));
         g2d.fillRect(149 - enemyHP, 1, enemyHP, 5);
+        return g2d;
+    }
+
+    private Graphics2D drawCards(Graphics2D g2d) {
+        ArrayList<Card> cards = Game.getCards();
+        int size = cards.size();
+        System.out.println(size);
+        for (int i = 0; i < size; i++) {
+            g2d.drawImage(cards.get(i).getSprite(), i * 24 + 3, 61, null);
+        }
         return g2d;
     }
 
@@ -128,6 +142,8 @@ public class Panel extends JPanel implements ActionListener {
             click = false;
             System.out.println("Enemy HP: " + enemy.getHealth());
         }
+
+        Game.frame();
 
         revalidate();
         repaint();
