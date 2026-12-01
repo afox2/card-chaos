@@ -13,14 +13,27 @@ public class Game {
 
     public static void init() {
         player = new Player("Player", 100, createPlaceholderDeck());
-        gameState = 'm';
+        gameState = 'c';
     }
 
-    public char getGameState() {
+    public static void frame() {
+        switch (gameState) {
+            case 'c':
+                combatFrame();
+        }
+    }
+
+    private static void combatFrame() {
+        if (player.getHand().size() < 4) {
+            player.updateHand();
+        }
+    }
+
+    public static char getGameState() {
         return gameState;
     }
 
-    public ArrayList<Card> getCards() {
+    public static ArrayList<Card> getCards() {
         return player.getHand();
     }
 
