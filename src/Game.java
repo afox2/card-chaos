@@ -1,5 +1,6 @@
 import java.awt.image.BufferedImage;
 import java.io.IOException;
+import java.util.ArrayList;
 
 public class Game {
     private static Player player;
@@ -13,6 +14,14 @@ public class Game {
     public static void init() {
         player = new Player("Player", 100, createPlaceholderDeck());
         gameState = 'm';
+    }
+
+    public char getGameState() {
+        return gameState;
+    }
+
+    public ArrayList<Card> getCards() {
+        return player.getHand();
     }
 
     private static Deck createPlaceholderDeck() {
