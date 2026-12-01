@@ -22,10 +22,10 @@ public class InventoryUI {
    MaterialType material = (MaterialType) item;
    String details = "";
 
-   details += "Name: " + material.getName() + "/n";
-   details += "Description: " + material.getDescription() + "/n";
-   details += "Value: " + material.getValue() + "/n";
-   details += "Rarity: " + material.getRarity() + "/n";
+   details += "Name: " + material.getName() + "\n";
+   details += "Description: " + material.getDescription() + "\n";
+   details += "Value: " + material.getValue() + "\n";
+   details += "Rarity: " + material.getRarity() + "\n";
    return details;
   }
  }

@@ -135,15 +135,106 @@ public class Card {
    public static Card blessPlayer() {
       return new Card("018", "Blessing", Card.Type.Special, Card.DamageType.None, Card.BlockType.None, Card.SpecialType.Bless, 15, 0, "/img/cards/placeholderCard16x26.png");
    }
+
+//creating effects
+public static class StatusEffects {
+  private int burnStacks;
+  private int burnTurns;
+  private int poisonDamage;
+  private int poisonTurns;
+  private int staticTurns;
+  private int curseTurns;
+  private int blessTurns;
+  private int attackIncrease;
+  private int attackTurns;
+  private int dodgeChance;
+  private int dodgeTurns;
+
+  public StatusEffects() {
+    burnStacks = 0;
+    burnTurns = 0;
+    poisonDamage = 0;
+    poisonTurns = 0;
+    staticTurns = 0;
+    curseTurns = 0;
+    blessTurns = 0;
+    attackIncrease = 0;
+    attackTurns = 0;
+    dodgeChance = 0;
+    dodgeTurns = 0;
+  }
+}
+
+//all the burn, and specials
+   public void applyBurn(StatusEffects effects) {
+     if (effects.burnStacks < 2) {
+       effects.burnStacks++;
+     }
+   
+     effects.burnTurns = 3;
+   }
+   
+   public void applyPoison(StatusEffects effects) {
+     effects.poisonDamage = 5;
+     effects.poisonTurns = 4;
+   }
+   
+   public void applyStatic(StatusEffects effects) {
+     effects.staticTurns = 2;
+   }
+      
+   public void applyCurse(StatusEffects effects) {
+     effects.curseTurns = 1;
+   }
+   
+   public void applyBless(StatusEffects effects) {
+     effects.blessTurns = 1;
+   }
+   
+   public void applyAttackIncrease(StatusEffects effects) {
+     effects.attackIncrease = power;
+     effects.attackTurns = 1;
+   }
+   
+   public void applyDodgeIncrease(StatusEffects effects) {
+     effects.dodgeChance = power;
+     effects.dodgeTurns = 1;
+   }
+   
+//damage over time
+   public int startTurnDamage(StatusEffects effects) {
+     int damage = 0;
+   
+     if (effects.burnTurns > 0) {
+       damage += effects.burnStacks * 20;
+       effects.burnTurns--;
+   
+       if (effects.burnTurns == 0) {
+         effects.burnStacks = 0;
+       }
+     }
+   
+     if (effects.poisonTurns > 0) {
+       damage += effects.poisonDamage;
+       effects.poisonDamage *= 2;
+       effects.poisonTurns--;
+   
+       if (effects.poisonTurns == 0) {
+         effects.poisonDamage = 0;
+       }
+     }
+   
+     return damage;
+   }
+//water
+   public void clearNegativeEffects(StatusEffects effects) {
+     effects.burnStacks = 0;
+     effects.burnTurns = 0;
+     effects.poisonDamage = 0;
+     effects.poisonTurns = 0;
+     effects.staticTurns = 0;
+     effects.curseTurns = 0;
+   }
 }
 
 
-
-/*
-Fire - When burning taking 20 damage per turn (up to 2 stacks), lasts 3 turns
-Static - When static’d, energy cost is increased by 2x, lasts 2 turns
-Water - Clears user of any current negative special effects
-Poison - When poisoned take 5 damage, doubling every turn (ex: 5, 10, 20, 40), lasts 4 turns
-Cursed - Increase next turn’s incoming damage by 2x
-Blessed - Reduce next turn’s incoming damage by half
-*/
