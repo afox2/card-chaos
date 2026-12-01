@@ -7,26 +7,37 @@ public class Shop {
 
   public Shop(Player player) {
     this.player = player;
-    shopItems = new ArrayList<Itmes>();
+    shopItems = new ArrayList<Items>();
   }
 
 //actual shop stuff
-  public void loadItems(Item item) {
-    /*
-    loads all items to shop
-    3 col, 2 row
-    col 1 = materials -- bones, slime
-    col 2 = cards -- card1, card 2
-    col 3 = rare materials -- diamond, emerald
+//loads the items into the shop
+  public void loadItems() {
+    shopItems.clear();
+    
+    Card cards = new Card("000", "Temporary", Card.Type.Damage, Card.DamageType.None, Card.BlockType.None, Card.SpecialType.None, 0, 0);
+    MaterialTypes materials = new MaterialTypes();
+  
+    addShopItem(cards.normalAttack(), 1);
+    addShopItem(cards.basicHealing(), 1);
+    addShopItem(cards.Fireball(), 1);
+    addShopItem(cards.normalShield(), 1);
+  
+    addShopItem(materials.slime(), 10);
+    addShopItem(materials.bones(), 5);
+    addShopItem(materials.diamond(), 2);
+    addShopItem(materials.emerald(), 1);
+  }
 
-    row 1, cheaper
-    row 2, more expensive than row 1
-    */
+  //adds an item and sets its stock
+  public void addShopItem(Item item, int amount) {
+    item.setAmount(amount);
+    shopItems.add(item);
   }
 
   public boolean buyItem(Item item) {
 //checks if item is in stock and player has enough gold
-    if (item.getAmoount() <= 0) {
+    if (item.getAmount() <= 0) {
       return false;
     }
     if (player.getGold() < item.getValue()) {
@@ -50,10 +61,10 @@ public class Shop {
    MaterialType material = (MaterialType) item;
    String details = "";
 
-   details += "Name: " + material.getName() + "/n";
-   details += "Description: " + material.getDescription() + "/n";
-   details += "Value: " + material.getValue() + "/n";
-   details += "Rarity: " + material.getRarity() + "/n";
+   details += "Name: " + material.getName() + "\n";
+   details += "Description: " + material.getDescription() + n";
+   details += "Value: " + material.getValue() + "\n";
+   details += "Rarity: " + material.getRarity() + "\n";
    return details;
   }
  }
