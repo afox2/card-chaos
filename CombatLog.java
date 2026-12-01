@@ -101,6 +101,14 @@ public class CombatLog {
     }
   }
 
+  public boolean flee() {
+    int chance = random.nextInt(1, 11);
+    if(chance<=6){
+      return true; //successful flee, should end combat
+    }
+    return false; //unsuccessful flee, should set energy to 0 to end turn
+  }
+
   //actual combat methods
   public CombatLog(Player player, ArrayList<Enemy> enemies) {
     this.player = player;
