@@ -1,3 +1,4 @@
+import java.util.random;
 public class CombatLog {
   private Player player;
   private int roundCount;
@@ -191,6 +192,23 @@ public class CombatLog {
       Rand gold 1-10
       add rewards to rewards array
       */
+      int rewardBones = random.nextInt(1, 11);
+      int rewardGold = random.nextInt(1, 11);
+    }
+    else if (enemyType.equals("slime")) {
+      //add rewards
+      int rewardSlime = random.nextInt(1, 11);
+      int rewardGold = random.nextInt(1, 11);
+    }
+    else if (enemyType.equals("poisonSlime")) {
+      //add rewards
+      int rewardSlime = random.nextInt(5, 16);
+      int rewardGold = random.nextInt(5, 16);
+    }
+    else if (enemyType.equals("golem")) {
+      //add rewards
+      int rewardStone = random.nextInt(1, 11);
+      int rewardGold = random.nextInt(10, 21);
     }
   }
   
