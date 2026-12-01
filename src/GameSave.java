@@ -10,6 +10,8 @@ import java.util.Objects;
 import java.util.Stack;
 
 public class GameSave {
+    private static final String LEGACY_CARD_FILEPATH = "/img/cards/placeholderCard16x26.png";
+
     public static void saveGame(Player player, String fileName){
         Deck deck = player.getDeck();
         ArrayList<Card> hand = player.getHand();
@@ -27,7 +29,12 @@ public class GameSave {
                 statement.executeUpdate("CREATE TABLE IF NOT EXISTS cards ("
                     + "pile TEXT NOT NULL, position INTEGER NOT NULL, id TEXT, name TEXT, "
                     + "type TEXT, damageType TEXT, blockType TEXT, specialType TEXT, "
-                    + "energyCost INTEGER NOT NULL, power INTEGER NOT NULL, PRIMARY KEY (pile, position))");
+                    + "energyCost INTEGER NOT NULL, power INTEGER NOT NULL, filepath TEXT NOT NULL, "
+                    + "PRIMARY KEY (pile, position))");
+                if(!hasCardFilepath(statement)){
+                    statement.executeUpdate("ALTER TABLE cards ADD COLUMN filepath TEXT NOT NULL DEFAULT '"
+                        + LEGACY_CARD_FILEPATH + "'");
+                }
                 statement.executeUpdate("DELETE FROM cards");
                 statement.executeUpdate("DELETE FROM player");
 
@@ -47,7 +54,7 @@ public class GameSave {
                 }
 
                 String cardsSql = "INSERT INTO cards (pile, position, id, name, type, damageType, blockType, "
-                    + "specialType, energyCost, power) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+                    + "specialType, energyCost, power, filepath) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
                 try(PreparedStatement cardStatement = connection.prepareStatement(cardsSql)){
                     for(int i = 0; i < deck.getSize(); i++){
                         saveCard(cardStatement, "deck", i, deck.getCard(i));
@@ -82,6 +89,7 @@ public class GameSave {
         try(Connection connection = DriverManager.getConnection("jdbc:sqlite:" + fileName)){
             connection.setAutoCommit(false);
             try(Statement statement = connection.createStatement();
+                Statement cardStatement = connection.createStatement();
                 ResultSet playerRow = statement.executeQuery("SELECT * FROM player")){
                 if(!playerRow.next()){
                     System.out.println("No saved game found.");
@@ -92,8 +100,13 @@ public class GameSave {
                 ArrayList<Card> hand = new ArrayList<>();
                 Stack<Card> discardCards = new Stack<>();
 
-                try(Statement cardStatement = connection.createStatement();
-                    ResultSet cards = cardStatement.executeQuery("SELECT * FROM cards ORDER BY pile, position")){
+                String cardsSql = "SELECT *";
+                if(!hasCardFilepath(cardStatement)){
+                    cardsSql += ", '" + LEGACY_CARD_FILEPATH + "' AS filepath";
+                }
+                cardsSql += " FROM cards ORDER BY pile, position";
+
+                try(ResultSet cards = cardStatement.executeQuery(cardsSql)){
                     while(cards.next()){
                         Card card = loadCard(cards);
                         switch(cards.getString("pile")){
@@ -129,6 +142,17 @@ public class GameSave {
         Game.setPlayer(player);
     }
 
+    private static boolean hasCardFilepath(Statement statement) throws SQLException {
+        try(ResultSet columns = statement.executeQuery("PRAGMA table_info(cards)")){
+            while(columns.next()){
+                if(columns.getString("name").equals("filepath")){
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
     private static void saveCard(PreparedStatement statement, String pile, int position, Card card) throws SQLException {
         statement.setString(1, pile);
         statement.setInt(2, position);
@@ -140,6 +164,7 @@ public class GameSave {
         statement.setString(8, Objects.toString(card.getSpecialType(), null));
         statement.setInt(9, card.getEnergyCost());
         statement.setInt(10, card.getPower());
+        statement.setString(11, card.getFilepath());
         statement.executeUpdate();
     }
 
@@ -166,6 +191,6 @@ public class GameSave {
         }
 
         return new Card(cards.getString("id"), cards.getString("name"), type, damageType, blockType,
-            specialType, cards.getInt("energyCost"), cards.getInt("power"));
+            specialType, cards.getInt("energyCost"), cards.getInt("power"), cards.getString("filepath"));
     }
 }

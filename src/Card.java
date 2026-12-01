@@ -24,6 +24,7 @@ public class Card {
    private final SpecialType specialType; // if card does obscure effects
    private final int energyCost; //enery cost
    private final int power; //strength of the card
+   private final String filepath;
    private BufferedImage sprite;
    public Card(String id, String name, Type type, DamageType damageType, BlockType blockType, SpecialType specialType, int energyCost, int power, String filepath) {
       this.id = id;
@@ -34,6 +35,7 @@ public class Card {
       this.specialType = specialType;
       this.energyCost = energyCost;
       this.power = power;
+      this.filepath = filepath;
       try {
          sprite = ImageIO.read(getClass().getResourceAsStream(filepath));
       } catch (IOException e) {
@@ -63,6 +65,10 @@ public class Card {
    }
    public int getPower() {
       return power;
+   }
+
+   public String getFilepath() {
+      return filepath;
    }
 
    public BufferedImage getSprite() {
