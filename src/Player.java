@@ -170,6 +170,12 @@ public class Player {
         }
     }
 
+    public void playCard(int id) { // placeholder to test clicking
+      if (id < hand.size()) {
+        hand.remove(id);
+      }
+    }
+
     public BufferedImage getPlayerSprite(int state, int frame) throws IOException {
       switch (state) {
         case 3: // idle

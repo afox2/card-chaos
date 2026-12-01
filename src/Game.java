@@ -61,11 +61,26 @@ public class Game {
     public static void click(boolean left, int x, int y) {
         switch (gameState) {
             case 'c':
-
+                combatButtonCheck(x, y);
             case 'm':
 
             case 's':
 
+        }
+    }
+
+    private static void combatButtonCheck(int x, int y) {
+        System.out.println(x + " " + y);
+        if (y > 60 && y < 87) {
+            if (x > 20 && x < 37) {
+                player.playCard(0);
+            } else if (x > 38 && x < 55) {
+                player.playCard(1);
+            } else if (x > 56 && x < 73) {
+                player.playCard(2);
+            } else if (x > 74 && x < 91) {
+                player.playCard(3);
+            }
         }
     }
 

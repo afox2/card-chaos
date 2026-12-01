@@ -139,9 +139,21 @@ public class Panel extends JPanel implements ActionListener {
         }
 
         if (click) {
-            enemy.takeDamage(10);
+            int width = this.getWidth();
+            int height = this.getHeight();
+            if (width / 16 < height / 9) {
+                mouseY -= (height - (width * 9 / 16)) / 2;
+                height = width * 9 / 16;
+            } else {
+                mouseX -= (width - (height * 16 / 9)) / 2;
+                width = height * 16 / 9;
+            }
+            mouseX = mouseX * 160 / width;
+            mouseY = mouseY * 90 / height;
+            Game.click(true, mouseX, mouseY);
+            //enemy.takeDamage(10);
             click = false;
-            System.out.println("Enemy HP: " + enemy.getHealth());
+            //System.out.println("Enemy HP: " + enemy.getHealth());
         }
 
         Game.frame();
@@ -161,6 +173,7 @@ class MouseListen extends JFrame implements MouseListener {
         Panel.click = true;
         Panel.mouseX = e.getX();
         Panel.mouseY = e.getY();
+        
     }
     public void mouseReleased(MouseEvent e) {
         

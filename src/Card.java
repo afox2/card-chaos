@@ -241,6 +241,10 @@ public static class StatusEffects {
      effects.staticTurns = 0;
      effects.curseTurns = 0;
    }
+
+   public String toString() {
+      return name;
+   }
 }
 
 
