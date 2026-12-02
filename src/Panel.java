@@ -15,19 +15,20 @@ public class Panel extends JPanel implements ActionListener {
     static final int WINDOW_WIDTH = 30 * 16;
     static final int WINDOW_HEIGHT = 30 * 9;
     static int frame = 0;
+    private final Image cardEnergy = new ImageIcon(getClass().getResource("/img/battles/energy10x8.png")).getImage();
+    private final Image energyLeft = new ImageIcon(getClass().getResource("/img/battles/energyLeft9x10.png")).getImage();
+    private final Rectangle saveButton = new Rectangle(108, 8, 24, 11);
+    private final Rectangle loadButton = new Rectangle(134, 8, 24, 11);
+    private String saveMessage = "";
+    private long saveMessageUntil;
     Timer timer;
-    Player player;
-    Enemy enemy;
-    public static boolean click = false;
-    public static int mouseX = 0;
-    public static int mouseY = 0;
 
     Panel() {
         this.setPreferredSize(new Dimension(WINDOW_WIDTH,WINDOW_HEIGHT));
         this.setBackground(Color.black);
         this.setFocusable(true);
         this.addKeyListener(new Listener());
-        this.addMouseListener(new MouseListen());
+        this.addMouseListener(new MouseListen(this));
         Game.init();
         start();
     }
@@ -72,35 +73,92 @@ public class Panel extends JPanel implements ActionListener {
     }
 
     private Graphics2D drawCharacters(Graphics2D g2d) throws IOException {
-        BufferedImage playerSprite = player.getPlayerSprite(3, frame / 10);
+        BufferedImage playerSprite = Game.getPlayer().getPlayerSprite(3, frame / 10);
         g2d.drawImage(playerSprite, 10, 10,this);
 
-        if (enemy != null) {
-            BufferedImage enemySprite = enemy.getPlayerSprite(3, frame / 10);
+        if (Game.getEnemy() != null) {
+            BufferedImage enemySprite = Game.getEnemy().getPlayerSprite(3, frame / 10);
             g2d.drawImage(enemySprite, 125, 30,this);
         }
         return g2d;
     }
 
     private Graphics2D drawUI(Graphics2D g2d) throws IOException {
+        Player player = Game.getPlayer();
         BufferedImage healthBar = ImageIO.read(getClass().getResourceAsStream("/img/battles/HPBar160x7.png"));
         g2d.drawImage(healthBar, 0, 0, null);
         g2d.setColor(Color.RED);
         g2d.fillRect(11, 1, (int)(65 * ((double)player.getHealth() / player.getMaxHealth())), 5);
-        int enemyHP = (int)(65 * ((double)enemy.getHealth() / enemy.getMaxHealth()));
-        g2d.fillRect(149 - enemyHP, 1, enemyHP, 5);
+        Enemy enemy = Game.getEnemy();
+        if (enemy != null && enemy.getMaxHealth() > 0) {
+            int enemyHP = (int)(65 * ((double)enemy.getHealth() / enemy.getMaxHealth()));
+            g2d.fillRect(149 - enemyHP, 1, enemyHP, 5);
+        }
+        g2d.setColor(Color.WHITE);
+        g2d.setFont(new Font(Font.MONOSPACED, Font.BOLD, 8));
+        drawEnergy(g2d, energyLeft, player.getEnergy(), 140, 60, 9, 10);
+        CombatLog combatLog = Game.getCombatLog();
+        String round = "Round " + combatLog.getRoundCount();
+        g2d.drawString(round, (160 - g2d.getFontMetrics().stringWidth(round)) / 2, 15);
+        if (combatLog.canSaveOrLoad()) {
+            drawSaveButton(g2d, saveButton, "Save");
+            drawSaveButton(g2d, loadButton, "Load");
+        }
+        if (System.currentTimeMillis() < saveMessageUntil) {
+            int width = g2d.getFontMetrics().stringWidth(saveMessage);
+            g2d.setColor(new Color(17, 38, 91));
+            g2d.fillRect((160 - width) / 2 - 2, 19, width + 4, 10);
+            g2d.setColor(Color.WHITE);
+            g2d.drawString(saveMessage, (160 - width) / 2, 27);
+        }
+        g2d.setFont(new Font(Font.MONOSPACED, Font.BOLD, 10));
+        if (combatLog.getCombatResult() == 1) {
+            g2d.drawString("Victory", 59, 44);
+        }
+        else if (combatLog.getCombatResult() == 2) {
+            g2d.drawString("Defeat", 62, 44);
+        }
         return g2d;
     }
 
+    private void drawSaveButton(Graphics2D g2d, Rectangle button, String text) {
+        g2d.setColor(new Color(17, 38, 91));
+        g2d.fillRect(button.x, button.y, button.width, button.height);
+        g2d.setColor(new Color(108, 172, 215));
+        g2d.drawRect(button.x, button.y, button.width - 1, button.height - 1);
+        g2d.setColor(Color.WHITE);
+        g2d.drawString(text, button.x + 2, button.y + 8);
+    }
+
     private Graphics2D drawCards(Graphics2D g2d) {
-        ArrayList<Card> hand = Game.getCards();
-        for (int i = 0; i < hand.size(); i++) {
-            g2d.drawImage(hand.get(i).getSprite(), i * 18 + 21, 61, null);
+        ArrayList<Card> cards = Game.getCards();
+        int size = Math.min(4, cards.size());
+        g2d.setColor(Color.WHITE);
+        g2d.setFont(new Font(Font.MONOSPACED, Font.BOLD, 8));
+        for (int i = 0; i < size; i++) {
+            Card card = cards.get(i);
+            int x = i * 18 + 21;
+            g2d.drawImage(card.getSprite(), x, 61, null);
+            drawEnergy(g2d, cardEnergy, card.getEnergyCost(), x + 3, 50, 10, 8);
         }
+        BufferedImage topCard = Game.getTopCard();
         for (int i = 0; i < Game.getDeckSize(); i++) {
-            g2d.drawImage(Game.getTopCard(), 3, 61 - i * 2, null);
+            g2d.drawImage(topCard, 3, 61 - i * 2, null);
         }
         return g2d;
+    }
+
+    private void drawEnergy(Graphics2D g2d, Image sheet, int energy, int x, int y, int width, int height) {
+        if (energy < 0 || energy > 99) {
+            g2d.drawString(String.valueOf(energy), x, y + 8);
+        }
+        else {
+            int sourceX = (energy % 10) * (width + 1);
+            int sourceY = (energy / 10) * (height + 1);
+            int spriteHeight = Math.min(height, sheet.getHeight(null) - sourceY);
+            g2d.drawImage(sheet, x, y, x + width, y + spriteHeight,
+                sourceX, sourceY, sourceX + width, sourceY + spriteHeight, null);
+        }
     }
 
     private Graphics2D drawLittleGuy(Graphics2D g2d) throws IOException {
@@ -121,41 +179,48 @@ public class Panel extends JPanel implements ActionListener {
 
     private void drawFrame(Graphics g, BufferedImage img) {
         // this method resizes img to fit in the window so it can be resized without messing with anything
+        Rectangle bounds = battleBounds();
+        g.drawImage(img, bounds.x, bounds.y, bounds.width, bounds.height, null);
+    }
+
+    private Rectangle battleBounds() {
         int width = this.getWidth();
         int height = this.getHeight();
-        if (width / 16 < height / 9) {
-            g.drawImage(img, 0, (height - (width * 9 / 16)) / 2, width, width * 9 / 16, null);
-        } else {
-            g.drawImage(img, (width - (height * 16 / 9)) / 2, 0, height * 16 / 9, height, null);
+        if (width * 9 < height * 16) {
+            int battleHeight = width * 9 / 16;
+            return new Rectangle(0, (height - battleHeight) / 2, width, battleHeight);
+        }
+        int battleWidth = height * 16 / 9;
+        return new Rectangle((width - battleWidth) / 2, 0, battleWidth, height);
+    }
+
+    void click(int mouseX, int mouseY) {
+        Rectangle bounds = battleBounds();
+        if (bounds.contains(mouseX, mouseY)) {
+            int x = (mouseX - bounds.x) * (WINDOW_WIDTH / 3) / bounds.width;
+            int y = (mouseY - bounds.y) * (WINDOW_HEIGHT / 3) / bounds.height;
+            if (Game.getGameState() == 'c' && (saveButton.contains(x, y) || loadButton.contains(x, y))) {
+                if (!Game.getCombatLog().canSaveOrLoad()) {
+                    saveMessage = "Wait for turn";
+                }
+                else if (saveButton.contains(x, y)) {
+                    saveMessage = GameSave.saveGame(Game.getPlayer(), "save.db") ? "Saved" : "Save failed";
+                }
+                else {
+                    saveMessage = GameSave.loadGame("save.db") ? "Loaded" : "Load failed";
+                }
+                saveMessageUntil = System.currentTimeMillis() + 2000;
+            }
+            else {
+                Game.click(true, x, y);
+            }
+            repaint();
         }
     }
 
     @Override
     public void actionPerformed(ActionEvent e) {
         // everything here executes each frame, so put the method calls and stuff here
-        player = Game.getPlayer();
-        if (enemy == null) {
-            enemy = new Enemy("Slime", 100);
-        }
-
-        if (click) {
-            int width = this.getWidth();
-            int height = this.getHeight();
-            if (width / 16 < height / 9) {
-                mouseY -= (height - (width * 9 / 16)) / 2;
-                height = width * 9 / 16;
-            } else {
-                mouseX -= (width - (height * 16 / 9)) / 2;
-                width = height * 16 / 9;
-            }
-            mouseX = mouseX * 160 / width;
-            mouseY = mouseY * 90 / height;
-            Game.click(true, mouseX, mouseY);
-            //enemy.takeDamage(10);
-            click = false;
-            //System.out.println("Enemy HP: " + enemy.getHealth());
-        }
-
         Game.frame();
 
         revalidate();
@@ -165,24 +230,17 @@ public class Panel extends JPanel implements ActionListener {
     
 }
 
-class MouseListen extends JFrame implements MouseListener {
-    public void mouseClicked(MouseEvent e) {
-        
+class MouseListen extends MouseAdapter {
+    private final Panel panel;
+
+    MouseListen(Panel panel) {
+        this.panel = panel;
     }
+
     public void mousePressed(MouseEvent e) {
-        Panel.click = true;
-        Panel.mouseX = e.getX();
-        Panel.mouseY = e.getY();
-        
-    }
-    public void mouseReleased(MouseEvent e) {
-        
-    }
-    public void mouseEntered(MouseEvent e) {
-        
-    }
-    public void mouseExited(MouseEvent e) {
-        
+        if (SwingUtilities.isLeftMouseButton(e)) {
+            panel.click(e.getX(), e.getY());
+        }
     }
 }
 

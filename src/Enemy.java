@@ -4,6 +4,10 @@ public class Enemy extends Player{
         
     }
 
+    Enemy(String name, int health, Deck deck) {
+        super(name, health, deck);
+    }
+
     public void useCard(Card card, Player player){
         spendEnergy(card.getEnergyCost());
         if(card.getType().equals(Card.Type.Damage)){

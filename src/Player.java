@@ -144,18 +144,21 @@ public class Player {
         energy = 100;
     }
     public void updateHand(){
-      while(hand.size()<4 && deck.getSize()>0){
+      while(hand.size()<4){
+        if(deck.getSize()==0){
+          if(discard.getSize()==0){
+            break;
+          }
+          while(discard.getSize()>0){
+            deck.addCardToPile(discard.getCard());
+          }
+          deck.shuffle();
+        }
         hand.add(deck.getCard());
       }
     }
-    //adds card to discard and reshuffles the deck from discard if empty
     public void toDiscard(Card card) {
-      discard.addCard(card);
-      if(this.deck.getSize()==0){
-        discard.shuffle();
-        this.deck = discard;
-        this.discard = new Deck(10);
-      }
+      discard.addCardToPile(card);
     }
     public void useCard(Card card, Enemy enemy){
         spendEnergy(card.getEnergyCost());
@@ -170,16 +173,13 @@ public class Player {
         }
     }
 
-    public void playCard(int id) { // placeholder to test clicking
-      if (id < hand.size()) {
-        hand.remove(id);
-      }
-    }
-
     public BufferedImage getPlayerSprite(int state, int frame) throws IOException {
       switch (state) {
         case 3: // idle
-          return sprites[3].getSprite(frame);
+          if (sprites[3] != null) {
+            return sprites[3].getSprite(frame);
+          }
+          break;
       }
       return null;
     }

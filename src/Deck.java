@@ -32,6 +32,10 @@ public class Deck {
         }
     }
 
+    void addCardToPile(Card card) {
+        cards.push(card);
+    }
+
     public void shuffle() {
         ArrayList<Card> cardList = new ArrayList<>(cards);
         Stack<Card> tempStack = new Stack<>();
@@ -70,6 +74,9 @@ public class Deck {
     }
 
     public Card peek() {
+        if (cards.isEmpty()) {
+            return null;
+        }
         return cards.peek();
     }
 }

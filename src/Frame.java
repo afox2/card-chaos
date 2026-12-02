@@ -4,7 +4,7 @@ import javax.swing.JFrame;
 public class Frame extends JFrame {
     Frame() {
         this.add(new Panel());
-        this.setTitle("window title");
+        this.setTitle("Card Chaos");
         this.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         this.setResizable(true);
         this.setLocationRelativeTo(null);

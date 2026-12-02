@@ -11,63 +11,65 @@ import java.util.Stack;
 
 public class GameSave {
     private static final String LEGACY_CARD_FILEPATH = "/img/cards/placeholderCard16x26.png";
+    private static final String STATS = "name, health, maxHealth, money, shield, armor, energy, deckCapacity, discardCapacity";
+    private static final String STATS_SCHEMA = "name TEXT NOT NULL, health INTEGER NOT NULL, maxHealth INTEGER NOT NULL, "
+        + "money INTEGER NOT NULL, shield INTEGER NOT NULL, armor INTEGER NOT NULL, energy INTEGER NOT NULL, "
+        + "deckCapacity INTEGER NOT NULL, discardCapacity INTEGER NOT NULL";
+    private static final String CARD_FIELDS = "pile, position, id, name, type, damageType, blockType, specialType, energyCost, power, filepath";
+    private static final String CARD_SCHEMA = "pile TEXT NOT NULL, position INTEGER NOT NULL, id TEXT, name TEXT, "
+        + "type TEXT, damageType TEXT, blockType TEXT, specialType TEXT, energyCost INTEGER NOT NULL, "
+        + "power INTEGER NOT NULL, filepath TEXT NOT NULL";
 
-    public static void saveGame(Player player, String fileName){
-        Deck deck = player.getDeck();
-        ArrayList<Card> hand = player.getHand();
-        Deck discard = player.getDiscard();
+    public static boolean saveGame(Player player, String fileName){
+        CombatLog combatLog = Game.getCombatLog();
+        if(combatLog != null && !combatLog.canSaveOrLoad()){
+            return false;
+        }
 
         try(Connection connection = DriverManager.getConnection("jdbc:sqlite:" + fileName);
             Statement statement = connection.createStatement()){
             connection.setAutoCommit(false);
 
             try {
-                statement.executeUpdate("CREATE TABLE IF NOT EXISTS player ("
-                    + "name TEXT NOT NULL, health INTEGER NOT NULL, maxHealth INTEGER NOT NULL, "
-                    + "money INTEGER NOT NULL, shield INTEGER NOT NULL, armor INTEGER NOT NULL, "
-                    + "energy INTEGER NOT NULL, deckCapacity INTEGER NOT NULL, discardCapacity INTEGER NOT NULL)");
-                statement.executeUpdate("CREATE TABLE IF NOT EXISTS cards ("
-                    + "pile TEXT NOT NULL, position INTEGER NOT NULL, id TEXT, name TEXT, "
-                    + "type TEXT, damageType TEXT, blockType TEXT, specialType TEXT, "
-                    + "energyCost INTEGER NOT NULL, power INTEGER NOT NULL, filepath TEXT NOT NULL, "
-                    + "PRIMARY KEY (pile, position))");
+                statement.executeUpdate("CREATE TABLE IF NOT EXISTS player (" + STATS_SCHEMA + ")");
+                statement.executeUpdate("CREATE TABLE IF NOT EXISTS cards (" + CARD_SCHEMA
+                    + ", PRIMARY KEY (pile, position))");
                 if(!hasCardFilepath(statement)){
                     statement.executeUpdate("ALTER TABLE cards ADD COLUMN filepath TEXT NOT NULL DEFAULT '"
                         + LEGACY_CARD_FILEPATH + "'");
                 }
+                statement.executeUpdate("CREATE TABLE IF NOT EXISTS combat (roundCount INTEGER NOT NULL, "
+                    + "playerTurn INTEGER NOT NULL, combatResult INTEGER NOT NULL, nextEnemy INTEGER NOT NULL, "
+                    + "enemyCount INTEGER NOT NULL)");
+                statement.executeUpdate("CREATE TABLE IF NOT EXISTS enemies (enemyPosition INTEGER PRIMARY KEY, "
+                    + STATS_SCHEMA + ")");
+                statement.executeUpdate("CREATE TABLE IF NOT EXISTS enemy_cards (enemyPosition INTEGER NOT NULL, "
+                    + CARD_SCHEMA + ", PRIMARY KEY (enemyPosition, pile, position))");
+
+                statement.executeUpdate("DELETE FROM enemy_cards");
+                statement.executeUpdate("DELETE FROM enemies");
+                statement.executeUpdate("DELETE FROM combat");
                 statement.executeUpdate("DELETE FROM cards");
                 statement.executeUpdate("DELETE FROM player");
 
-                String playerSql = "INSERT INTO player (name, health, maxHealth, money, shield, armor, "
-                    + "energy, deckCapacity, discardCapacity) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)";
-                try(PreparedStatement playerStatement = connection.prepareStatement(playerSql)){
-                    playerStatement.setString(1, player.getName());
-                    playerStatement.setInt(2, player.getHealth());
-                    playerStatement.setInt(3, player.getMaxHealth());
-                    playerStatement.setInt(4, player.getMoney());
-                    playerStatement.setInt(5, player.getShield());
-                    playerStatement.setInt(6, player.getArmor());
-                    playerStatement.setInt(7, player.getEnergy());
-                    playerStatement.setInt(8, deck.getMaxSize());
-                    playerStatement.setInt(9, discard.getMaxSize());
-                    playerStatement.executeUpdate();
-                }
-
-                String cardsSql = "INSERT INTO cards (pile, position, id, name, type, damageType, blockType, "
-                    + "specialType, energyCost, power, filepath) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
-                try(PreparedStatement cardStatement = connection.prepareStatement(cardsSql)){
-                    for(int i = 0; i < deck.getSize(); i++){
-                        saveCard(cardStatement, "deck", i, deck.getCard(i));
+                saveFighter(connection, player, -1);
+                if(combatLog != null && player == Game.getPlayer()){
+                    ArrayList<Enemy> enemies = combatLog.getEnemies();
+                    try(PreparedStatement combat = connection.prepareStatement(
+                        "INSERT INTO combat (roundCount, playerTurn, combatResult, nextEnemy, enemyCount) VALUES (?, ?, ?, ?, ?)")){
+                        combat.setInt(1, combatLog.getRoundCount());
+                        combat.setBoolean(2, combatLog.isPlayerTurn());
+                        combat.setInt(3, combatLog.getCombatResult());
+                        combat.setInt(4, combatLog.getEnemyIndex());
+                        combat.setInt(5, enemies.size());
+                        combat.executeUpdate();
                     }
-                    for(int i = 0; i < hand.size(); i++){
-                        saveCard(cardStatement, "hand", i, hand.get(i));
-                    }
-                    for(int i = 0; i < discard.getSize(); i++){
-                        saveCard(cardStatement, "discard", i, discard.getCard(i));
+                    for(int i = 0; i < enemies.size(); i++){
+                        saveFighter(connection, enemies.get(i), i);
                     }
                 }
-
                 connection.commit();
+                return true;
             }
             catch(SQLException e){
                 connection.rollback();
@@ -76,70 +78,165 @@ public class GameSave {
         }
         catch(SQLException e){
             System.out.println("Error saving game: " + e.getMessage());
+            return false;
         }
     }
 
-    public static void loadGame(String fileName){
+    private static void saveFighter(Connection connection, Player fighter, int enemyPosition) throws SQLException {
+        String statsSql = "INSERT INTO player (" + STATS + ") VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)";
+        String cardsSql = "INSERT INTO cards (" + CARD_FIELDS + ") VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+        if(enemyPosition >= 0){
+            statsSql = "INSERT INTO enemies (" + STATS + ", enemyPosition) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+            cardsSql = "INSERT INTO enemy_cards (" + CARD_FIELDS
+                + ", enemyPosition) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+        }
+
+        Deck deck = fighter.getDeck();
+        Deck discard = fighter.getDiscard();
+        ArrayList<Card> hand = fighter.getHand();
+        try(PreparedStatement stats = connection.prepareStatement(statsSql);
+            PreparedStatement cards = connection.prepareStatement(cardsSql)){
+            stats.setString(1, fighter.getName());
+            stats.setInt(2, fighter.getHealth());
+            stats.setInt(3, fighter.getMaxHealth());
+            stats.setInt(4, fighter.getMoney());
+            stats.setInt(5, fighter.getShield());
+            stats.setInt(6, fighter.getArmor());
+            stats.setInt(7, fighter.getEnergy());
+            stats.setInt(8, deck.getMaxSize());
+            stats.setInt(9, discard.getMaxSize());
+            if(enemyPosition >= 0){
+                stats.setInt(10, enemyPosition);
+                cards.setInt(12, enemyPosition);
+            }
+            stats.executeUpdate();
+            for(int i = 0; i < deck.getSize(); i++){
+                saveCard(cards, "deck", i, deck.getCard(i));
+            }
+            for(int i = 0; i < hand.size(); i++){
+                saveCard(cards, "hand", i, hand.get(i));
+            }
+            for(int i = 0; i < discard.getSize(); i++){
+                saveCard(cards, "discard", i, discard.getCard(i));
+            }
+        }
+    }
+
+    public static boolean loadGame(String fileName){
+        CombatLog activeCombat = Game.getCombatLog();
+        if(activeCombat != null && !activeCombat.canSaveOrLoad()){
+            return false;
+        }
         if(!new File(fileName).exists()){
             System.out.println("No saved game found.");
-            return;
+            return false;
         }
 
         Player player;
-        try(Connection connection = DriverManager.getConnection("jdbc:sqlite:" + fileName)){
+        CombatLog combatLog = null;
+        try(Connection connection = DriverManager.getConnection("jdbc:sqlite:" + fileName);
+            Statement statement = connection.createStatement();
+            Statement cardStatement = connection.createStatement()){
             connection.setAutoCommit(false);
-            try(Statement statement = connection.createStatement();
-                Statement cardStatement = connection.createStatement();
-                ResultSet playerRow = statement.executeQuery("SELECT * FROM player")){
+
+            String cardsSql = "SELECT *";
+            if(!hasCardFilepath(cardStatement)){
+                cardsSql += ", '" + LEGACY_CARD_FILEPATH + "' AS filepath";
+            }
+            try(ResultSet playerRow = statement.executeQuery("SELECT * FROM player")){
                 if(!playerRow.next()){
                     System.out.println("No saved game found.");
-                    return;
+                    return false;
                 }
+                player = loadFighter(playerRow, cardStatement, cardsSql + " FROM cards", false);
+            }
 
-                Stack<Card> deckCards = new Stack<>();
-                ArrayList<Card> hand = new ArrayList<>();
-                Stack<Card> discardCards = new Stack<>();
-
-                String cardsSql = "SELECT *";
-                if(!hasCardFilepath(cardStatement)){
-                    cardsSql += ", '" + LEGACY_CARD_FILEPATH + "' AS filepath";
-                }
-                cardsSql += " FROM cards ORDER BY pile, position";
-
-                try(ResultSet cards = cardStatement.executeQuery(cardsSql)){
-                    while(cards.next()){
-                        Card card = loadCard(cards);
-                        switch(cards.getString("pile")){
-                            case "deck":
-                                deckCards.push(card);
-                                break;
-                            case "hand":
-                                hand.add(card);
-                                break;
-                            case "discard":
-                                discardCards.push(card);
-                                break;
-                            default:
-                                throw new SQLException("Unknown card pile.");
+            boolean hasCombat;
+            try(ResultSet tables = statement.executeQuery(
+                "SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'combat'")){
+                hasCombat = tables.next();
+            }
+            if(hasCombat){
+                try(ResultSet combat = statement.executeQuery("SELECT * FROM combat")){
+                    if(combat.next()){
+                        ArrayList<Enemy> enemies = new ArrayList<>();
+                        try(Statement enemyStatement = connection.createStatement();
+                            ResultSet enemyRows = enemyStatement.executeQuery("SELECT * FROM enemies ORDER BY enemyPosition")){
+                            while(enemyRows.next()){
+                                int position = enemyRows.getInt("enemyPosition");
+                                if(position != enemies.size()){
+                                    throw new SQLException("Invalid enemy order.");
+                                }
+                                enemies.add((Enemy)loadFighter(enemyRows, cardStatement,
+                                    "SELECT * FROM enemy_cards WHERE enemyPosition = " + position, true));
+                            }
                         }
+                        int round = combat.getInt("roundCount");
+                        int result = combat.getInt("combatResult");
+                        int nextEnemy = combat.getInt("nextEnemy");
+                        boolean playerTurn = combat.getBoolean("playerTurn");
+                        combatLog = new CombatLog(player, enemies, false);
+                        if(round < 1 || combatLog.getCombatResult() != result || playerTurn != (result == 0)
+                            || nextEnemy < 0 || nextEnemy > enemies.size() || enemies.size() != combat.getInt("enemyCount")
+                            || combat.next()){
+                            throw new SQLException("Invalid saved combat state.");
+                        }
+                        combatLog.restoreState(round, playerTurn, result, nextEnemy);
                     }
                 }
-
-                player = new Player(playerRow.getString("name"), playerRow.getInt("maxHealth"),
-                    new Deck(playerRow.getInt("deckCapacity"), deckCards));
-                player.setStats(playerRow.getInt("health"), playerRow.getInt("money"), playerRow.getInt("shield"),
-                    playerRow.getInt("armor"), playerRow.getInt("energy"));
-                player.setDiscard(new Deck(playerRow.getInt("discardCapacity"), discardCards));
-                player.getHand().addAll(hand);
             }
             connection.commit();
         }
         catch(SQLException | IllegalArgumentException e){
             System.out.println("Error loading game: " + e.getMessage());
-            return;
+            return false;
         }
 
-        Game.setPlayer(player);
+        if(combatLog == null){
+            Game.setPlayer(player);
+        }
+        else {
+            Game.restoreCombat(player, combatLog);
+        }
+        return true;
+    }
+
+    private static Player loadFighter(ResultSet stats, Statement statement, String cardsSql, boolean enemy) throws SQLException {
+        Stack<Card> deckCards = new Stack<>();
+        ArrayList<Card> hand = new ArrayList<>();
+        Stack<Card> discardCards = new Stack<>();
+        try(ResultSet cards = statement.executeQuery(cardsSql + " ORDER BY pile, position")){
+            while(cards.next()){
+                Card card = loadCard(cards);
+                switch(cards.getString("pile")){
+                    case "deck":
+                        deckCards.push(card);
+                        break;
+                    case "hand":
+                        hand.add(card);
+                        break;
+                    case "discard":
+                        discardCards.push(card);
+                        break;
+                    default:
+                        throw new SQLException("Unknown card pile.");
+                }
+            }
+        }
+
+        Deck deck = new Deck(stats.getInt("deckCapacity"), deckCards);
+        Player fighter;
+        if(enemy){
+            fighter = new Enemy(stats.getString("name"), stats.getInt("maxHealth"), deck);
+        }
+        else {
+            fighter = new Player(stats.getString("name"), stats.getInt("maxHealth"), deck);
+        }
+        fighter.setStats(stats.getInt("health"), stats.getInt("money"), stats.getInt("shield"),
+            stats.getInt("armor"), stats.getInt("energy"));
+        fighter.setDiscard(new Deck(stats.getInt("discardCapacity"), discardCards));
+        fighter.getHand().addAll(hand);
+        return fighter;
     }
 
     private static boolean hasCardFilepath(Statement statement) throws SQLException {

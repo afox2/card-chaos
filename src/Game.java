@@ -4,6 +4,7 @@ import java.util.ArrayList;
 
 public class Game {
     private static Player player;
+    private static CombatLog combatLog;
     private static char gameState;
     /*
     c = combat
@@ -13,7 +14,16 @@ public class Game {
 
     public static void init() {
         player = new Player("Player", 100, createPlaceholderDeck());
+        startCombat(true);
         gameState = 'c';
+    }
+
+    private static void startCombat(boolean startFresh) {
+        Enemy enemy = new Enemy("Slime", 100);
+        enemy.getDeck().addCard(Card.verySmallAttack());
+        ArrayList<Enemy> enemies = new ArrayList<>();
+        enemies.add(enemy);
+        combatLog = new CombatLog(player, enemies, startFresh);
     }
 
     public static void frame() {
@@ -24,9 +34,7 @@ public class Game {
     }
 
     private static void combatFrame() {
-        if (player.getHand().size() < 4) {
-            player.updateHand();
-        }
+        combatLog.CurrCombat();
     }
 
     public static char getGameState() {
@@ -42,7 +50,28 @@ public class Game {
     }
 
     public static BufferedImage getTopCard() {
-        return player.getDeck().peek().getSprite();
+        Card card = player.getDeck().peek();
+        if (card == null) {
+            return null;
+        }
+        return card.getSprite();
+    }
+
+    public static Enemy getEnemy() {
+        ArrayList<Enemy> enemies = combatLog.getEnemies();
+        for (Enemy enemy : enemies) {
+            if (enemy.isAlive()) {
+                return enemy;
+            }
+        }
+        if (enemies.isEmpty()) {
+            return null;
+        }
+        return enemies.get(0);
+    }
+
+    public static CombatLog getCombatLog() {
+        return combatLog;
     }
 
     private static Deck createPlaceholderDeck() {
@@ -61,26 +90,26 @@ public class Game {
     public static void click(boolean left, int x, int y) {
         switch (gameState) {
             case 'c':
-                combatButtonCheck(x, y);
+                if (!left || !combatLog.isCombatActive() || !combatLog.isPlayerTurn()) {
+                    break;
+                }
+                if (x >= 94 && x <= 113 && y >= 71 && y <= 83) {
+                    combatLog.endPlayerTurn();
+                    break;
+                }
+                for (int i = 0; i < Math.min(4, player.getHand().size()); i++) {
+                    int cardX = i * 18 + 21;
+                    if (x >= cardX && x < cardX + 16 && y >= 61 && y < 87) {
+                        combatLog.playCard(i, getEnemy());
+                        break;
+                    }
+                }
+                break;
+
             case 'm':
 
             case 's':
 
-        }
-    }
-
-    private static void combatButtonCheck(int x, int y) {
-        System.out.println(x + " " + y);
-        if (y > 60 && y < 87) {
-            if (x > 20 && x < 37) {
-                player.playCard(0);
-            } else if (x > 38 && x < 55) {
-                player.playCard(1);
-            } else if (x > 56 && x < 73) {
-                player.playCard(2);
-            } else if (x > 74 && x < 91) {
-                player.playCard(3);
-            }
         }
     }
 
@@ -90,5 +119,14 @@ public class Game {
 
     static void setPlayer(Player player) {
         Game.player = player;
+        if (gameState == 'c') {
+            startCombat(false);
+        }
+    }
+
+    static void restoreCombat(Player player, CombatLog combatLog) {
+        Game.player = player;
+        Game.combatLog = combatLog;
+        gameState = 'c';
     }
 }
