@@ -101,8 +101,10 @@ public class Panel extends JPanel implements ActionListener {
         String round = "Round " + combatLog.getRoundCount();
         g2d.drawString(round, (160 - g2d.getFontMetrics().stringWidth(round)) / 2, 15);
         if (combatLog.canSaveOrLoad()) {
-            drawSaveButton(g2d, saveButton, "Save");
-            drawSaveButton(g2d, loadButton, "Load");
+            g2d.setFont(new Font("Tahoma", Font.PLAIN, 7));
+            drawSaveButton(g2d, saveButton, "SAVE");
+            drawSaveButton(g2d, loadButton, "LOAD");
+            g2d.setFont(new Font(Font.MONOSPACED, Font.BOLD, 8));
         }
         if (System.currentTimeMillis() < saveMessageUntil) {
             int width = g2d.getFontMetrics().stringWidth(saveMessage);
@@ -127,7 +129,16 @@ public class Panel extends JPanel implements ActionListener {
         g2d.setColor(new Color(108, 172, 215));
         g2d.drawRect(button.x, button.y, button.width - 1, button.height - 1);
         g2d.setColor(Color.WHITE);
-        g2d.drawString(text, button.x + 2, button.y + 8);
+        FontMetrics metrics = g2d.getFontMetrics();
+        int width = text.length() - 1;
+        for (int i = 0; i < text.length(); i++) {
+            width += metrics.charWidth(text.charAt(i));
+        }
+        int x = button.x + (button.width - width) / 2;
+        for (int i = 0; i < text.length(); i++) {
+            g2d.drawString(text.substring(i, i + 1), x, button.y + 8);
+            x += metrics.charWidth(text.charAt(i)) + 1;
+        }
     }
 
     private Graphics2D drawCards(Graphics2D g2d) {
