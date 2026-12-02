@@ -114,10 +114,10 @@ public class Card {
       return new Card("010", "Small Attack Increase", Card.Type.Special, Card.DamageType.None, Card.BlockType.None, Card.SpecialType.AttackIncrease, 10, 10, "/img/cards/attackUpCard16x26.png");
    }
    public static Card normalAtkInc() {
-      return new Card("011", "Normal Block", Card.Type.Special, Card.DamageType.None, Card.BlockType.None, Card.SpecialType.AttackIncrease, 20, 20, "/img/cards/attackUpCard16x26.png");
+      return new Card("011", "Normal Attack Increase", Card.Type.Special, Card.DamageType.None, Card.BlockType.None, Card.SpecialType.AttackIncrease, 20, 20, "/img/cards/attackUpCard16x26.png");
    }
 
-   //Dodge Increase (Only works on first damaging card next turn)
+   //Dodge Increase (Works on next turn)
    public static Card normalDodgeInc() {
       return new Card("012", "Dodge Increase", Card.Type.Special, Card.DamageType.None, Card.BlockType.None, Card.SpecialType.DodgeIncrease, 15, 20, "/img/cards/evasivenessUpCard16x26.png");
    }
@@ -169,9 +169,110 @@ public static class StatusEffects {
     dodgeChance = 0;
     dodgeTurns = 0;
   }
+   
+   public int getEnergyCost(int energyCost) {
+     if (staticTurns > 0) {
+       energyCost *= 2;
+     }
+   
+     return energyCost;
+   }
+   
+   public int modifyIncomingDamage(int damage) {
+     if (curseTurns > 0) {
+       damage *= 2;
+     }
+   
+     if (blessTurns > 0) {
+       damage /= 2;
+     }
+   
+     return damage;
+   }
+   
+   public void endTurn() {
+     if (attackTurns > 0) {
+       attackTurns--;
+   
+       if (attackTurns == 0) {
+         attackIncrease = 0;
+       }
+     }
+   
+     if (dodgeTurns > 0) {
+       dodgeTurns--;
+   
+       if (dodgeTurns == 0) {
+         dodgeChance = 0;
+       }
+     }
+   
+     if (staticTurns > 0) {
+       staticTurns--;
+     }
+   
+     if (curseTurns > 0) {
+       curseTurns--;
+     }
+   
+     if (blessTurns > 0) {
+       blessTurns--;
+     }
+   }
+
+   public int getAttackDamage(int damage) {
+     if (attackTurns > 0) {
+       damage += attackIncrease;
+   
+       attackIncrease = 0;
+       attackTurns = 0;
+     }
+   
+     return damage;
+   }
+   
+   public boolean dodgeAttack() {
+     if (dodgeTurns > 0) {
+       int roll = (int)(Math.random() * 100);
+   
+       return roll < dodgeChance;
+     }
+   
+     return false;
+   }
 }
 
 //all the burn, and specials
+   public void applySpecial(StatusEffects effects) {
+     if (specialType == SpecialType.AttackIncrease) {
+       applyAttackIncrease(effects);
+     }
+     else if (specialType == SpecialType.DodgeIncrease) {
+       applyDodgeIncrease(effects);
+     }
+     else if (specialType == SpecialType.Water) {
+       clearNegativeEffects(effects);
+     }
+     else if (specialType == SpecialType.Curse) {
+       applyCurse(effects);
+     }
+     else if (specialType == SpecialType.Bless) {
+       applyBless(effects);
+     }
+   }
+   
+   public void applyDamageEffect(StatusEffects effects) {
+     if (damageType == DamageType.Burn) {
+       applyBurn(effects);
+     }
+     else if (damageType == DamageType.Poison) {
+       applyPoison(effects);
+     }
+     else if (damageType == DamageType.Static) {
+       applyStatic(effects);
+     }
+   }
+   
    public void applyBurn(StatusEffects effects) {
      if (effects.burnStacks < 2) {
        effects.burnStacks++;
@@ -190,21 +291,21 @@ public static class StatusEffects {
    }
       
    public void applyCurse(StatusEffects effects) {
-     effects.curseTurns = 1;
+     effects.curseTurns = 2;
    }
    
    public void applyBless(StatusEffects effects) {
-     effects.blessTurns = 1;
+     effects.blessTurns = 2;
    }
    
    public void applyAttackIncrease(StatusEffects effects) {
      effects.attackIncrease = power;
-     effects.attackTurns = 1;
+     effects.attackTurns = 2;
    }
    
    public void applyDodgeIncrease(StatusEffects effects) {
      effects.dodgeChance = power;
-     effects.dodgeTurns = 1;
+     effects.dodgeTurns = 2;
    }
    
 //damage over time
@@ -232,6 +333,7 @@ public static class StatusEffects {
    
      return damage;
    }
+
 //water
    public void clearNegativeEffects(StatusEffects effects) {
      effects.burnStacks = 0;
@@ -246,5 +348,3 @@ public static class StatusEffects {
       return name;
    }
 }
-
-
