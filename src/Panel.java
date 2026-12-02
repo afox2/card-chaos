@@ -17,8 +17,8 @@ public class Panel extends JPanel implements ActionListener {
     static int frame = 0;
     private final Image cardEnergy = new ImageIcon(getClass().getResource("/img/battles/energy10x8.png")).getImage();
     private final Image energyLeft = new ImageIcon(getClass().getResource("/img/battles/energyLeft9x10.png")).getImage();
-    private final Rectangle saveButton = new Rectangle(108, 8, 24, 11);
-    private final Rectangle loadButton = new Rectangle(134, 8, 24, 11);
+    private final Rectangle saveButton = new Rectangle(108, 8, 19, 8);
+    private final Rectangle loadButton = new Rectangle(134, 8, 19, 8);
     private String saveMessage = "";
     private long saveMessageUntil;
     Timer timer;
@@ -57,7 +57,9 @@ public class Panel extends JPanel implements ActionListener {
             g2d = drawMap(g2d);
             g2d = drawCharacters(g2d);
             g2d = drawUI(g2d);
-            g2d = drawCards(g2d);
+            if (Game.getCombatLog().getCombatResult() != 2 || !Game.getPlayer().deathFinished()) {
+                g2d = drawCards(g2d);
+            }
         }
         
 
@@ -76,9 +78,11 @@ public class Panel extends JPanel implements ActionListener {
         BufferedImage playerSprite = Game.getPlayer().getPlayerSprite(3, frame / 10);
         g2d.drawImage(playerSprite, 10, 10,this);
 
-        if (Game.getEnemy() != null) {
-            BufferedImage enemySprite = Game.getEnemy().getPlayerSprite(3, frame / 10);
-            g2d.drawImage(enemySprite, 125, 30,this);
+        for (Enemy enemy : Game.getCombatLog().getEnemies()) {
+            BufferedImage enemySprite = enemy.getPlayerSprite(3, frame / 10);
+            if (enemy == Game.getEnemy() || (!enemy.isAlive() && !enemy.deathFinished())) {
+                g2d.drawImage(enemySprite, 125, 30,this);
+            }
         }
         return g2d;
     }
@@ -98,13 +102,11 @@ public class Panel extends JPanel implements ActionListener {
         g2d.setFont(new Font(Font.MONOSPACED, Font.BOLD, 8));
         drawEnergy(g2d, energyLeft, player.getEnergy(), 140, 60, 9, 10);
         CombatLog combatLog = Game.getCombatLog();
-        String round = "Round " + combatLog.getRoundCount();
-        g2d.drawString(round, (160 - g2d.getFontMetrics().stringWidth(round)) / 2, 15);
+        g2d.drawImage(new ImageIcon(getClass().getResource("/img/battles/round26x10.png")).getImage(), 60, 8, null);
+        drawEnergy(g2d, energyLeft, combatLog.getRoundCount(), 87, 8, 9, 10);
         if (combatLog.canSaveOrLoad()) {
-            g2d.setFont(new Font("Tahoma", Font.PLAIN, 7));
-            drawSaveButton(g2d, saveButton, "SAVE");
-            drawSaveButton(g2d, loadButton, "LOAD");
-            g2d.setFont(new Font(Font.MONOSPACED, Font.BOLD, 8));
+            g2d.drawImage(new ImageIcon(getClass().getResource("/img/battles/save19x8.png")).getImage(), saveButton.x, saveButton.y, null);
+            g2d.drawImage(new ImageIcon(getClass().getResource("/img/battles/load19x8.png")).getImage(), loadButton.x, loadButton.y, null);
         }
         if (System.currentTimeMillis() < saveMessageUntil) {
             int width = g2d.getFontMetrics().stringWidth(saveMessage);
@@ -114,31 +116,14 @@ public class Panel extends JPanel implements ActionListener {
             g2d.drawString(saveMessage, (160 - width) / 2, 27);
         }
         g2d.setFont(new Font(Font.MONOSPACED, Font.BOLD, 10));
-        if (combatLog.getCombatResult() == 1) {
-            g2d.drawString("Victory", 59, 44);
+        if (combatLog.getCombatResult() == 1 && (enemy == null || enemy.deathFinished())) {
+            g2d.drawImage(new ImageIcon(getClass().getResource("/img/battles/victory70x20.png")).getImage(), 45, 30, null);
         }
-        else if (combatLog.getCombatResult() == 2) {
-            g2d.drawString("Defeat", 62, 44);
+        else if (combatLog.getCombatResult() == 2 && player.deathFinished()) {
+            g2d.drawImage(new ImageIcon(getClass().getResource("/img/battles/gameOver160x90.png")).getImage(), 0, 0, null);
+            g2d.drawImage(new ImageIcon(getClass().getResource("/img/battles/load19x8.png")).getImage(), loadButton.x, loadButton.y, null);
         }
         return g2d;
-    }
-
-    private void drawSaveButton(Graphics2D g2d, Rectangle button, String text) {
-        g2d.setColor(new Color(17, 38, 91));
-        g2d.fillRect(button.x, button.y, button.width, button.height);
-        g2d.setColor(new Color(108, 172, 215));
-        g2d.drawRect(button.x, button.y, button.width - 1, button.height - 1);
-        g2d.setColor(Color.WHITE);
-        FontMetrics metrics = g2d.getFontMetrics();
-        int width = text.length() - 1;
-        for (int i = 0; i < text.length(); i++) {
-            width += metrics.charWidth(text.charAt(i));
-        }
-        int x = button.x + (button.width - width) / 2;
-        for (int i = 0; i < text.length(); i++) {
-            g2d.drawString(text.substring(i, i + 1), x, button.y + 8);
-            x += metrics.charWidth(text.charAt(i)) + 1;
-        }
     }
 
     private Graphics2D drawCards(Graphics2D g2d) {
@@ -160,7 +145,10 @@ public class Panel extends JPanel implements ActionListener {
     }
 
     private void drawEnergy(Graphics2D g2d, Image sheet, int energy, int x, int y, int width, int height) {
-        if (energy < 0 || energy > 99) {
+        if (energy == 100 && width == 9) {
+            g2d.drawImage(new ImageIcon(getClass().getResource("/img/battles/100energyLeft9x10.png")).getImage(), x, y, null);
+        }
+        else if (energy < 0 || energy > 99) {
             g2d.drawString(String.valueOf(energy), x, y + 8);
         }
         else {

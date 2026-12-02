@@ -13,6 +13,8 @@ public class Player {
     private int shield;
     private int energy; //current energy
     private int armor;
+    private int animationState = 3;
+    private int animationFrame;
     private SpriteSheet[] sprites = new SpriteSheet[4];
     public Player(String name, int health, Deck deck) { //creates player with a preset deck
         this.name = name;
@@ -42,23 +44,67 @@ public class Player {
     }
 
     private void loadSprites(String name) {
+      String folder;
+      String action;
+      String damage;
+      String death;
+      String idle;
+      int actionFrames;
+      int deathFrames;
+      int idleFrames;
       switch (name) {
         case "player":
-          sprites[0] = new SpriteSheet("/img/player/playerAction24x44.png", 1, 6);
-
-
-          sprites[3] = new SpriteSheet("img/player/playerIdle20x44.png", 1, 4);
+          folder = "/img/player/player";
+          action = "Action24x44";
+          damage = "Damage20x44";
+          death = "Death27x44";
+          idle = "Idle20x44";
+          actionFrames = 6;
+          deathFrames = 9;
+          idleFrames = 4;
           break;
         case "slime":
-
-
-
-          sprites[3] = new SpriteSheet("img/enemies/slime/slimeIdle19x19.png", 1, 4);
+        case "poisonslime":
+          folder = "/img/enemies/slime/slime";
+          if (name.equals("poisonslime")) {
+            folder = "/img/enemies/poisonSlime/poisonSlime";
+          }
+          action = "Action19x24";
+          damage = "Damage23x17";
+          death = "Death23x14";
+          idle = "Idle19x19";
+          actionFrames = 9;
+          deathFrames = 8;
+          idleFrames = 4;
           break;
+        case "skeleton":
+          folder = "/img/enemies/skeleton/skeleton";
+          action = "Action26x40";
+          damage = "Damage20x40";
+          death = "Death27x41";
+          idle = "Idle20x40";
+          actionFrames = 6;
+          deathFrames = 9;
+          idleFrames = 4;
+          break;
+        case "golem":
+          folder = "/img/enemies/golem/golem";
+          action = "Action27x42";
+          damage = "Damage27x42";
+          death = "Death27x43";
+          idle = "Idle27x43";
+          actionFrames = 8;
+          deathFrames = 23;
+          idleFrames = 20;
+          break;
+        default:
+          return;
       }
-      
+      sprites[0] = new SpriteSheet(folder + action + ".png", 1, actionFrames);
+      sprites[1] = new SpriteSheet(folder + damage + ".png", 1, 6);
+      sprites[2] = new SpriteSheet(folder + death + ".png", 1, deathFrames);
+      sprites[3] = new SpriteSheet(folder + idle + ".png", 1, idleFrames);
     }
-
     public boolean isAlive() {
       return health > 0; 
     }
@@ -116,6 +162,8 @@ public class Player {
     }
 
     public void takeDamage(int damage){
+        animationState = 1;
+        animationFrame = Panel.frame;
         int remainingDamage = Math.max(0, damage - armor);
         int absorbed = Math.min(shield, remainingDamage);
 
@@ -163,6 +211,7 @@ public class Player {
     public void useCard(Card card, Enemy enemy){
         spendEnergy(card.getEnergyCost());
         if(card.getType().equals(Card.Type.Damage)){
+            attackAnimation();
             enemy.takeDamage(card.getPower()); //for now assume all damage is physical
         }
         else if(card.getType().equals(Card.Type.Health)){
@@ -173,7 +222,34 @@ public class Player {
         }
     }
 
+    void attackAnimation() {
+        animationState = 0;
+        animationFrame = Panel.frame;
+    }
+
+    boolean deathFinished() {
+        return !isAlive() && (sprites[2] == null || (animationState == 2 && Panel.frame - animationFrame >= sprites[2].getSize() * 10));
+    }
+
     public BufferedImage getPlayerSprite(int state, int frame) throws IOException {
+      if (!isAlive() && animationState != 2) {
+        animationState = 2;
+        animationFrame = Panel.frame;
+      }
+      if (animationState != 3) {
+        int length = 0;
+        if (sprites[animationState] != null) {
+          length = sprites[animationState].getSize();
+        }
+        int current = (Panel.frame - animationFrame) / 10;
+        if (current < length && sprites[animationState] != null) {
+          return sprites[animationState].getSprite(current);
+        }
+        if (animationState == 2) {
+          return null;
+        }
+        animationState = 3;
+      }
       switch (state) {
         case 3: // idle
           if (sprites[3] != null) {
