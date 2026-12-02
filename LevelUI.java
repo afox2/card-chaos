@@ -28,6 +28,12 @@ public class LevelUI {
     else if (selectedLevel == 2) {
       enemies.add(new Enemy("Skeleton"));
     }
+    else if (selectedLevel == 3) {
+      enemies.add(new Enemy("Dragon"));
+    }
+    else if (selectedLevel == 4) {
+      enemies.add(new Enemy("Golem"));
+    }
   }
 
   public boolean checkLevelBeaten() {
