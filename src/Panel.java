@@ -19,6 +19,7 @@ public class Panel extends JPanel implements ActionListener {
     private final Image energyLeft = new ImageIcon(getClass().getResource("/img/battles/energyLeft9x10.png")).getImage();
     private final Rectangle saveButton = new Rectangle(108, 8, 19, 8);
     private final Rectangle loadButton = new Rectangle(134, 8, 19, 8);
+    private final Rectangle gameOverLoadButton = new Rectangle(70, 30, 19, 8);
     private String saveMessage = "";
     private long saveMessageUntil;
     Timer timer;
@@ -121,7 +122,7 @@ public class Panel extends JPanel implements ActionListener {
         }
         else if (combatLog.getCombatResult() == 2 && player.deathFinished()) {
             g2d.drawImage(new ImageIcon(getClass().getResource("/img/battles/gameOver160x90.png")).getImage(), 0, 0, null);
-            g2d.drawImage(new ImageIcon(getClass().getResource("/img/battles/load19x8.png")).getImage(), loadButton.x, loadButton.y, null);
+            g2d.drawImage(new ImageIcon(getClass().getResource("/img/battles/load19x8.png")).getImage(), gameOverLoadButton.x, gameOverLoadButton.y, null);
         }
         return g2d;
     }
@@ -198,6 +199,14 @@ public class Panel extends JPanel implements ActionListener {
         if (bounds.contains(mouseX, mouseY)) {
             int x = (mouseX - bounds.x) * (WINDOW_WIDTH / 3) / bounds.width;
             int y = (mouseY - bounds.y) * (WINDOW_HEIGHT / 3) / bounds.height;
+            if (Game.getCombatLog().getCombatResult() == 2 && Game.getPlayer().deathFinished()) {
+                if (gameOverLoadButton.contains(x, y)) {
+                    saveMessage = GameSave.loadGame("save.db") ? "Loaded" : "Load failed";
+                    saveMessageUntil = System.currentTimeMillis() + 2000;
+                }
+                repaint();
+                return;
+            }
             if (Game.getGameState() == 'c' && (saveButton.contains(x, y) || loadButton.contains(x, y))) {
                 if (!Game.getCombatLog().canSaveOrLoad()) {
                     saveMessage = "Wait for turn";
