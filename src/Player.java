@@ -305,7 +305,7 @@ public class Player {
                 return -4;
             }
             if (animationState == 1) {
-                return 2;
+                return 0;
             }
             if (animationState == 2) {
                 return 5;
