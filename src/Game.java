@@ -40,9 +40,11 @@ public class Game {
         else if (enemyName.equals("Skeleton")) {
             enemy.getDeck().addCard(Card.smallAttack());
             enemy.getDeck().addCard(Card.normalAttack());
+            enemy.changeHealth(200);
         }
         else {
             enemy.getDeck().addCard(Card.heavyAttack());
+            enemy.changeHealth(400);
         }
         ArrayList<Enemy> enemies = new ArrayList<>();
         enemies.add(enemy);

@@ -152,10 +152,16 @@ public class Player {
 
     void setStats(int health, int money, int shield, int armor, int energy) {
       this.health = health;
+      this.maxHealth = health;
       this.money = money;
       this.shield = shield;
       this.armor = armor;
       this.energy = energy;
+    }
+
+    public void changeHealth(int newHealth) {
+        this.health = newHealth;
+        this.maxHealth = newHealth;
     }
 
     void setDiscard(Deck discard) {
