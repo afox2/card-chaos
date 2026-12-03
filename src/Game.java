@@ -5,7 +5,7 @@ import java.util.ArrayList;
 public class Game {
     private static Player player;
     private static CombatLog combatLog;
-    private static char gameState = 'm';
+    private static char gameState = 'c';
     /*
     c = combat
     m = map

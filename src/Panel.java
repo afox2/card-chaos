@@ -54,12 +54,14 @@ public class Panel extends JPanel implements ActionListener {
         BufferedImage img = new BufferedImage(WINDOW_WIDTH / 3,WINDOW_HEIGHT / 3,BufferedImage.TYPE_INT_RGB);
         Graphics2D g2d = img.createGraphics();
 
-        if (Game.getGameState() == 'c') {
             g2d = drawMap(g2d);
+        if (Game.getGameState() == 'c') {
             g2d = drawCharacters(g2d);
             g2d = drawUI(g2d);
             if (Game.getCombatLog().getCombatResult() != 2 || !Game.getPlayer().deathFinished()) {
                 g2d = drawCards(g2d);
+            } else {
+                g2d = drawMapIcons(g2d);
             }
         }
         
