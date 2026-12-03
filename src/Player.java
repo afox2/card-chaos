@@ -339,6 +339,9 @@ public class Player {
     }
 
     public void shuffleDeck() {
+      while (hand.size() > 0) {
+        deck.addCard(hand.remove(0));
+      }
       deck.shuffle();
     }
 }
