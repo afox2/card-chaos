@@ -25,11 +25,11 @@ public class Game {
             player.shuffleDeck();
         }
         countdown = 150;
-        double rand = (new Random()).nextDouble();
+        //double rand = (new Random()).nextDouble();
         String enemyName = "Slime";
-        if (rand > 0.8) {
+        if (WorldMap.getMapValue() == 3) {
             enemyName = "Golem";
-        } else if (rand > 0.4) {
+        } else if (WorldMap.getMapValue() == 2) {
             enemyName = "Skeleton";
         }
         Enemy enemy = new Enemy(enemyName, 100);

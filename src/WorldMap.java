@@ -8,8 +8,9 @@ public class WorldMap {
     private static SpriteSheet playerSprite;
     /*
     0 = clear
-    1 = enemy
-    2 = boss?
+    1 = slime
+    2 = skeleton
+    3 = golem
     */
 
     public static void init() {
@@ -21,10 +22,10 @@ public class WorldMap {
                         {1,1,1,1,1,1,1}};
         */
         int[][] temp = {{0,0,0,0,0,0,0},
-                        {1,0,0,0,0,0,1},
+                        {1,0,0,0,0,0,2},
                         {0,0,0,0,0,0,0},
-                        {0,0,1,0,0,1,0},
-                        {1,0,0,1,0,0,0}};
+                        {0,0,3,0,0,1,0},
+                        {1,0,0,2,0,0,0}};
         map = temp;
         playerX = 70;
         playerY = 36;
@@ -68,8 +69,12 @@ public class WorldMap {
             default:
                 return;
         }
-        if (map[playerY / 18][playerX / 18] == 1) {
+        if (map[playerY / 18][playerX / 18] > 0) {
             Game.startCombat(true);
         }
+    }
+
+    public static int getMapValue() {
+        return map[playerY / 18][playerX / 18];
     }
 }
