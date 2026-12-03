@@ -213,6 +213,7 @@ public class Player {
         if(card.getType().equals(Card.Type.Damage)){
             attackAnimation();
             enemy.takeDamage(card.getPower()); //for now assume all damage is physical
+            enemy.delayDamageAnimation(this);
         }
         else if(card.getType().equals(Card.Type.Health)){
             heal(card.getPower());
@@ -227,28 +228,99 @@ public class Player {
         animationFrame = Panel.frame;
     }
 
+    int animationLength() {
+        if (sprites[animationState] == null) {
+            return 0;
+        }
+        return sprites[animationState].getSize() * 10;
+    }
+
+    void delayDamageAnimation(Player attacker) {
+        animationFrame = Panel.frame + attacker.animationLength();
+    }
+
+    boolean isAnimating() {
+        updateAnimation();
+        return animationState != 3 && !deathFinished();
+    }
+
+    private void updateAnimation() {
+        if (animationState != 3 && Panel.frame >= animationFrame + animationLength()) {
+            if (!isAlive() && animationState != 2) {
+                animationFrame += animationLength();
+                animationState = 2;
+            }
+            else if (isAlive()) {
+                animationState = 3;
+            }
+        }
+        if (!isAlive() && animationState == 3) {
+            animationState = 2;
+            animationFrame = Panel.frame;
+        }
+    }
+
+    int spriteOffsetX() {
+        if (Panel.frame < animationFrame) {
+            return 0;
+        }
+        if (name.equalsIgnoreCase("player") && animationState == 2) {
+            return -3;
+        }
+        if (name.equalsIgnoreCase("skeleton")) {
+            if (animationState == 0) {
+                return -6;
+            }
+            if (animationState == 2) {
+                return -4;
+            }
+        }
+        if ((name.equalsIgnoreCase("slime") || name.equalsIgnoreCase("poisonslime")) && animationState != 3 && animationState != 0) {
+            return -2;
+        }
+        return 0;
+    }
+
+    int spriteOffsetY() {
+        if (Panel.frame < animationFrame) {
+            return 0;
+        }
+        if (name.equalsIgnoreCase("slime") || name.equalsIgnoreCase("poisonslime")) {
+            if (animationState == 0) {
+                if (name.equalsIgnoreCase("poisonslime")) {
+                    return -5;
+                }
+                return -4;
+            }
+            if (animationState == 1) {
+                return 2;
+            }
+            if (animationState == 2) {
+                return 5;
+            }
+        }
+        if (name.equalsIgnoreCase("skeleton") && animationState == 2) {
+            return -1;
+        }
+        if (name.equalsIgnoreCase("golem") && (animationState == 0 || animationState == 1)) {
+            return 1;
+        }
+        return 0;
+    }
+
     boolean deathFinished() {
         return !isAlive() && (sprites[2] == null || (animationState == 2 && Panel.frame - animationFrame >= sprites[2].getSize() * 10));
     }
 
     public BufferedImage getPlayerSprite(int state, int frame) throws IOException {
-      if (!isAlive() && animationState != 2) {
-        animationState = 2;
-        animationFrame = Panel.frame;
-      }
-      if (animationState != 3) {
-        int length = 0;
-        if (sprites[animationState] != null) {
-          length = sprites[animationState].getSize();
-        }
-        int current = (Panel.frame - animationFrame) / 10;
-        if (current < length && sprites[animationState] != null) {
-          return sprites[animationState].getSprite(current);
-        }
-        if (animationState == 2) {
+      updateAnimation();
+      if (animationState != 3 && Panel.frame >= animationFrame) {
+        if (deathFinished()) {
           return null;
         }
-        animationState = 3;
+        if (sprites[animationState] != null) {
+          return sprites[animationState].getSprite((Panel.frame - animationFrame) / 10);
+        }
       }
       switch (state) {
         case 3: // idle

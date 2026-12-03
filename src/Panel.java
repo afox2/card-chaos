@@ -77,12 +77,12 @@ public class Panel extends JPanel implements ActionListener {
 
     private Graphics2D drawCharacters(Graphics2D g2d) throws IOException {
         BufferedImage playerSprite = Game.getPlayer().getPlayerSprite(3, frame / 10);
-        g2d.drawImage(playerSprite, 10, 10,this);
+        g2d.drawImage(playerSprite, 10 + Game.getPlayer().spriteOffsetX(), 10 + Game.getPlayer().spriteOffsetY(),this);
 
         for (Enemy enemy : Game.getCombatLog().getEnemies()) {
             BufferedImage enemySprite = enemy.getPlayerSprite(3, frame / 10);
             if (enemy == Game.getEnemy() || (!enemy.isAlive() && !enemy.deathFinished())) {
-                g2d.drawImage(enemySprite, 125, 30,this);
+                g2d.drawImage(enemySprite, 125 + enemy.spriteOffsetX(), 30 + enemy.spriteOffsetY(),this);
             }
         }
         return g2d;
@@ -103,18 +103,26 @@ public class Panel extends JPanel implements ActionListener {
         g2d.setFont(new Font(Font.MONOSPACED, Font.BOLD, 8));
         drawEnergy(g2d, energyLeft, player.getEnergy(), 140, 60, 9, 10);
         CombatLog combatLog = Game.getCombatLog();
-        g2d.drawImage(new ImageIcon(getClass().getResource("/img/battles/round26x10.png")).getImage(), 60, 8, null);
+        g2d.drawImage(new ImageIcon(getClass().getResource("/img/battles/round26x10.png")).getImage(), 61, 8, null);
         drawEnergy(g2d, energyLeft, combatLog.getRoundCount(), 87, 8, 9, 10);
         if (combatLog.canSaveOrLoad()) {
             g2d.drawImage(new ImageIcon(getClass().getResource("/img/battles/save19x8.png")).getImage(), saveButton.x, saveButton.y, null);
             g2d.drawImage(new ImageIcon(getClass().getResource("/img/battles/load19x8.png")).getImage(), loadButton.x, loadButton.y, null);
         }
         if (System.currentTimeMillis() < saveMessageUntil) {
-            int width = g2d.getFontMetrics().stringWidth(saveMessage);
-            g2d.setColor(new Color(17, 38, 91));
-            g2d.fillRect((160 - width) / 2 - 2, 19, width + 4, 10);
-            g2d.setColor(Color.WHITE);
-            g2d.drawString(saveMessage, (160 - width) / 2, 27);
+            if (saveMessage.equals("Saved")) {
+                g2d.drawImage(new ImageIcon(getClass().getResource("/img/battles/saved23x8.png")).getImage(), 68, 19, null);
+            }
+            else if (saveMessage.equals("Loaded")) {
+                g2d.drawImage(new ImageIcon(getClass().getResource("/img/battles/loaded27x8.png")).getImage(), 66, 19, null);
+            }
+            else {
+                int width = g2d.getFontMetrics().stringWidth(saveMessage);
+                g2d.setColor(new Color(17, 38, 91));
+                g2d.fillRect((160 - width) / 2 - 2, 19, width + 4, 10);
+                g2d.setColor(Color.WHITE);
+                g2d.drawString(saveMessage, (160 - width) / 2, 27);
+            }
         }
         g2d.setFont(new Font(Font.MONOSPACED, Font.BOLD, 10));
         if (combatLog.getCombatResult() == 1 && (enemy == null || enemy.deathFinished())) {

@@ -13,6 +13,7 @@ public class Enemy extends Player{
         if(card.getType().equals(Card.Type.Damage)){
             attackAnimation();
             player.takeDamage(card.getPower()); //for now assume all damage is physical
+            player.delayDamageAnimation(this);
         }
         else if(card.getType().equals(Card.Type.Health)){
             heal(card.getPower());
