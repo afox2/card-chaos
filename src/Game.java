@@ -94,10 +94,16 @@ public class Game {
 
     private static Deck createPlaceholderDeck() {
         Deck deck = new Deck(10);
-        deck.addCard(Card.verySmallAttack());
-        deck.addCard(Card.lesserHealing());
+        deck.addCard(Card.smallAttack());
+        deck.addCard(Card.normalAttack());
+        deck.addCard(Card.normalAttack());
+        deck.addCard(Card.heavyAttack());
         deck.addCard(Card.normalShield());
+        deck.addCard(Card.normalShield());
+        deck.addCard(Card.basicHealing());
+        deck.addCard(Card.basicHealing());
         deck.addCard(Card.Fireball());
+        deck.addCard(Card.lightningBolt());
         for (int i = 0; i < 6; i++) {
             deck.addCard(Card.basicHealing());
         }
