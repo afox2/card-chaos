@@ -11,6 +11,7 @@ public class CombatLog {
   private int enemyIndex;
   private int combatResult;
   private boolean enemyTurnStarted;
+  private boolean endTurnRequested;
 
   public CombatLog(Player player, ArrayList<Enemy> enemies) {
     this(player, enemies, true);
@@ -98,9 +99,13 @@ public class CombatLog {
   }
 
   public void endPlayerTurn() {
-    if (combatActive && playerTurn && !animationsPlaying()) {
+    if (combatActive && playerTurn) {
+      endTurnRequested = true;
+    }
+    if (endTurnRequested && !animationsPlaying()) {
       playerTurn = false;
       enemyIndex = 0;
+      endTurnRequested = false;
     }
   }
 
@@ -119,6 +124,9 @@ public class CombatLog {
     }
     if (combatActive) {
       checkCombatStatus();
+    }
+    if (combatActive && endTurnRequested) {
+      endPlayerTurn();
     }
     if (!combatActive || playerTurn) {
       return;
