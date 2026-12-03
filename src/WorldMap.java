@@ -45,37 +45,32 @@ public class WorldMap {
         return playerSprite.getSprite(id % 4);
     }
 
-    public static void movePlayer(int dir, boolean newMove) {
-        boolean moved = false;
+    public static void movePlayer(int dir) {
         switch (dir) {
             case KeyEvent.VK_LEFT:
                 if (playerX > 16) {
-                    playerX--;
-                    moved = true;
+                    playerX -= 18;
                 }
                 break;
             case KeyEvent.VK_RIGHT:
                 if (playerX < 124) {
-                    playerX++;
-                    moved = true;
+                    playerX += 18;
                 }
                 break;
             case KeyEvent.VK_UP:
                 if (playerY > 0) {
-                    playerY--;
-                    moved = true;
+                    playerY -= 18;
                 }
                 break;
             case KeyEvent.VK_DOWN:
                 if (playerY < 72) {
-                    playerY++;
-                    moved = true;
+                    playerY += 18;
                 }
                 break;
             default:
                 return;
         }
-        if (moved && map[playerY / 18][playerX / 18] > 0 && playerX % 18 == 16 && playerY % 18 == 0) {
+        if (map[playerY / 18][playerX / 18] > 0 && playerX % 18 == 16 && playerY % 18 == 0) {
             Game.startCombat(true);
         }
     }

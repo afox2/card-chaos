@@ -7,8 +7,6 @@ public class Game {
     private static CombatLog combatLog;
     private static char gameState = 'm';
     private static int countdown;
-    private static int moveCountdown;
-    private static int movingDir;
     /*
     c = combat
     m = map
@@ -17,7 +15,6 @@ public class Game {
 
     public static void init() {
         player = new Player("Player", 100, createPlaceholderDeck());
-        moveCountdown = 0;
         WorldMap.init();
     }
 
@@ -66,10 +63,6 @@ public class Game {
                 break;
             case 'm':
                 mapFrame();
-                if (moveCountdown > 0) {
-                    WorldMap.movePlayer(movingDir, false);
-                    moveCountdown--;
-                }
             break;
         }
     }
@@ -168,11 +161,7 @@ public class Game {
     public static void keyPress(int key) {
         switch (gameState) {
             case 'm':
-                if (moveCountdown == 0) {
-                    WorldMap.movePlayer(key, true);
-                    movingDir = key;
-                    moveCountdown = 17;
-                }
+                WorldMap.movePlayer(key);
         }
         if (key == KeyEvent.VK_9) {
             player.takeDamage(10);
