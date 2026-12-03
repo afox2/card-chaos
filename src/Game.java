@@ -114,10 +114,12 @@ public class Game {
                 if (!left || !combatLog.isCombatActive() || !combatLog.isPlayerTurn()) {
                     break;
                 }
-                if (x >= 94 && x <= 113 && y >= 71 && y <= 83) {
+                if (combatLog.isPlayerTurn() && x >= 94 && x <= 113 && y >= 71 && y <= 83) {
                     combatLog.endPlayerTurn();
                     break;
-                } else if (x > 116 && x < 134 && y > 72 && y < 81) {
+                }
+                System.out.println(x + " " + y);
+                if (combatLog.isPlayerTurn() && x > 116 && x < 136 && y > 72 && y < 81) {
                     gameState = 'm';
                 }
                 for (int i = 0; i < Math.min(4, player.getHand().size()); i++) {
