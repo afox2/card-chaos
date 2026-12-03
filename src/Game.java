@@ -20,7 +20,9 @@ public class Game {
     }
 
     public static void startCombat(boolean startFresh) {
-        player.shuffleDeck();
+        if (startFresh) {
+            player.shuffleDeck();
+        }
         countdown = 150;
         Enemy enemy = new Enemy("Slime", 100);
         enemy.getDeck().addCard(Card.verySmallAttack());
@@ -164,6 +166,7 @@ public class Game {
     static void restoreCombat(Player player, CombatLog combatLog) {
         Game.player = player;
         Game.combatLog = combatLog;
+        countdown = 150;
         gameState = 'c';
     }
 }

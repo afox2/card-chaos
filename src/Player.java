@@ -340,7 +340,10 @@ public class Player {
 
     public void shuffleDeck() {
       while (hand.size() > 0) {
-        deck.addCard(hand.remove(0));
+        deck.addCardToPile(hand.remove(0));
+      }
+      while (discard.getSize() > 0) {
+        deck.addCardToPile(discard.getCard());
       }
       deck.shuffle();
     }
