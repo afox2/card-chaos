@@ -1,3 +1,4 @@
+import java.awt.event.KeyEvent;
 import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.util.ArrayList;
@@ -5,7 +6,7 @@ import java.util.ArrayList;
 public class Game {
     private static Player player;
     private static CombatLog combatLog;
-    private static char gameState = 'c';
+    private static char gameState = 'm';
     /*
     c = combat
     m = map
@@ -14,16 +15,16 @@ public class Game {
 
     public static void init() {
         player = new Player("Player", 100, createPlaceholderDeck());
-        startCombat(true);
         WorldMap.init();
     }
 
-    private static void startCombat(boolean startFresh) {
+    public static void startCombat(boolean startFresh) {
         Enemy enemy = new Enemy("Slime", 100);
         enemy.getDeck().addCard(Card.verySmallAttack());
         ArrayList<Enemy> enemies = new ArrayList<>();
         enemies.add(enemy);
         combatLog = new CombatLog(player, enemies, startFresh);
+        gameState = 'c';
     }
 
     public static void frame() {
@@ -120,6 +121,13 @@ public class Game {
 
             case 's':
 
+        }
+    }
+
+    public static void keyPress(int key) {
+        switch (gameState) {
+            case 'm':
+                WorldMap.movePlayer(key);
         }
     }
 

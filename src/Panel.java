@@ -99,15 +99,11 @@ public class Panel extends JPanel implements ActionListener {
         BufferedImage playerSprite = Game.getPlayer().getPlayerSprite(3, frame / 10);
         g2d.drawImage(playerSprite, 10 + Game.getPlayer().spriteOffsetX(), 10 + Game.getPlayer().spriteOffsetY(),this);
 
-        Enemy displayedEnemy = Game.getEnemy();
         for (Enemy enemy : Game.getCombatLog().getEnemies()) {
-            if (enemy.isAnimating()) {
-                displayedEnemy = enemy;
+            BufferedImage enemySprite = enemy.getPlayerSprite(3, frame / 10);
+            if (enemy == Game.getEnemy() || (!enemy.isAlive() && !enemy.deathFinished())) {
+                g2d.drawImage(enemySprite, 125 + enemy.spriteOffsetX(), 30 + enemy.spriteOffsetY(),this);
             }
-        }
-        if (displayedEnemy != null) {
-            BufferedImage enemySprite = displayedEnemy.getPlayerSprite(3, frame / 10);
-            g2d.drawImage(enemySprite, 125 + displayedEnemy.spriteOffsetX(), 30 + displayedEnemy.spriteOffsetY(),this);
         }
         return g2d;
     }
@@ -286,6 +282,7 @@ class MouseListen extends MouseAdapter {
 
 class Listener extends KeyAdapter {
     public void keyPressed(KeyEvent e) {
+        Game.keyPress(e.getKeyCode());
         switch (e.getKeyCode()) {
             case KeyEvent.VK_R:
                 // currently nothing happens here but whatever you put here will execute whenever you press R on the keyboard
