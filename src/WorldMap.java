@@ -19,7 +19,7 @@ public class WorldMap {
                         {1,1,1,1,1,1,1}};
         map = temp;
         playerX = 70;
-        playerY = 36 + 18;
+        playerY = 36;
         playerSprite = new SpriteSheet("/img/maps/playerMapIcon19x19.png", 1, 4);
     }
 
