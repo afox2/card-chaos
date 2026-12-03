@@ -288,9 +288,9 @@ public class Player {
     }
 
     int spriteOffsetY() {
-        if (Panel.frame < animationFrame) {
-            return 0;
-        }
+        //if (Panel.frame < animationFrame) {
+        //    return 0;
+        //}
         if (name.equalsIgnoreCase("slime") || name.equalsIgnoreCase("poisonslime")) {
             if (animationState == 0) {
                 if (name.equalsIgnoreCase("poisonslime")) {
@@ -305,11 +305,17 @@ public class Player {
                 return 5;
             }
         }
-        if (name.equalsIgnoreCase("skeleton") && animationState == 2) {
-            return -1;
+        if (name.equalsIgnoreCase("skeleton")) {
+          if (animationState == 2) {
+            return -14;
+          }
+          return -13;
         }
-        if (name.equalsIgnoreCase("golem") && (animationState == 0 || animationState == 1)) {
-            return 1;
+        if (name.equalsIgnoreCase("golem")) {
+          if (animationState == 0 || animationState == 1) {
+            return -13;
+          }
+          return -14;
         }
         return 0;
     }

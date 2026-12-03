@@ -2,6 +2,7 @@ import java.awt.event.KeyEvent;
 import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.Random;
 
 public class Game {
     private static Player player;
@@ -22,7 +23,14 @@ public class Game {
     public static void startCombat(boolean startFresh) {
         player.shuffleDeck();
         countdown = 150;
-        Enemy enemy = new Enemy("Slime", 100);
+        double rand = (new Random()).nextDouble();
+        String enemyName = "Slime";
+        if (rand > 0.8) {
+            enemyName = "Golem";
+        } else if (rand > 0.4) {
+            enemyName = "Skeleton";
+        }
+        Enemy enemy = new Enemy(enemyName, 100);
         enemy.getDeck().addCard(Card.verySmallAttack());
         ArrayList<Enemy> enemies = new ArrayList<>();
         enemies.add(enemy);
@@ -143,11 +151,13 @@ public class Game {
             case 'm':
                 WorldMap.movePlayer(key);
         }
-        /*
-        if (key == KeyEvent.VK_P) {
+        if (key == KeyEvent.VK_9) {
+            player.takeDamage(10);
+        }
+        if (key == KeyEvent.VK_0) {
             combatLog.getEnemies().get(0).takeDamage(10);
         }
-        */
+        
     }
 
     public static Player getPlayer() {
