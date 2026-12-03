@@ -38,4 +38,8 @@ public class SpriteSheet {
     public BufferedImage getSprite(int index) {
         return sprites[index % sprites.length];
     }
+
+    public int getSize() {
+        return sprites.length;
+    }
 }

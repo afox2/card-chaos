@@ -10,6 +10,8 @@ public class CombatLog {
   private boolean playerTurn;
   private int enemyIndex;
   private int combatResult;
+  private boolean enemyTurnStarted;
+  private boolean endTurnRequested;
 
   public CombatLog(Player player, ArrayList<Enemy> enemies) {
     this(player, enemies, true);
@@ -47,7 +49,17 @@ public class CombatLog {
   }
 
   boolean canSaveOrLoad() {
-    return playerTurn || !combatActive;
+    return (playerTurn || !combatActive) && !animationsPlaying();
+  }
+
+  private boolean animationsPlaying() {
+    boolean playing = player.isAnimating();
+    for (Enemy enemy : enemies) {
+      if (enemy.isAnimating()) {
+        playing = true;
+      }
+    }
+    return playing;
   }
 
   ArrayList<Enemy> getEnemies() {
@@ -68,7 +80,7 @@ public class CombatLog {
 
   //During Combat action Methods
   public boolean playCard(int cardIndex, Enemy enemy) {
-    if (!combatActive || !playerTurn || cardIndex < 0 || cardIndex >= player.getHand().size()) {
+    if (!combatActive || !playerTurn || animationsPlaying() || cardIndex < 0 || cardIndex >= player.getHand().size()) {
       return false;
     }
 
@@ -88,8 +100,12 @@ public class CombatLog {
 
   public void endPlayerTurn() {
     if (combatActive && playerTurn) {
+      endTurnRequested = true;
+    }
+    if (endTurnRequested && !animationsPlaying()) {
       playerTurn = false;
       enemyIndex = 0;
+      endTurnRequested = false;
     }
   }
 
@@ -103,8 +119,14 @@ public class CombatLog {
 
   //actual combat methods
   public void CurrCombat() {
+    if (animationsPlaying()) {
+      return;
+    }
     if (combatActive) {
       checkCombatStatus();
+    }
+    if (combatActive && endTurnRequested) {
+      endPlayerTurn();
     }
     if (!combatActive || playerTurn) {
       return;
@@ -112,11 +134,11 @@ public class CombatLog {
 
     while (enemyIndex < enemies.size()) {
       Enemy currEnemy = enemies.get(enemyIndex);
-      enemyIndex++;
       if (currEnemy.isAlive()) {
         enemyTurn(currEnemy);
         break;
       }
+      enemyIndex++;
     }
 
     if (combatActive && enemyIndex >= enemies.size()) {
@@ -132,8 +154,11 @@ public class CombatLog {
   }
 
   private void enemyTurn(Enemy currEnemy) {
-    currEnemy.resetEnergy();
-    currEnemy.updateHand();
+    if (!enemyTurnStarted) {
+      currEnemy.resetEnergy();
+      currEnemy.updateHand();
+      enemyTurnStarted = true;
+    }
     ArrayList<Card> hand = currEnemy.getHand();
     int i = 0;
     while (i < hand.size()) {
@@ -146,10 +171,10 @@ public class CombatLog {
       currEnemy.useCard(card, player);
       currEnemy.toDiscard(hand.remove(i));
       checkCombatStatus();
-      if (!combatActive) {
-        return;
-      }
+      return;
     }
+    enemyIndex++;
+    enemyTurnStarted = false;
   }
 
   private boolean canPlayCard(Player player, Card card) {
