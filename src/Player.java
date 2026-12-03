@@ -15,6 +15,7 @@ public class Player {
     private int armor;
     private int animationState = 3;
     private int animationFrame;
+    private int pendingDamage;
     private SpriteSheet[] sprites = new SpriteSheet[4];
     public Player(String name, int health, Deck deck) { //creates player with a preset deck
         this.name = name;
@@ -212,8 +213,7 @@ public class Player {
         spendEnergy(card.getEnergyCost());
         if(card.getType().equals(Card.Type.Damage)){
             attackAnimation();
-            enemy.takeDamage(card.getPower()); //for now assume all damage is physical
-            enemy.delayDamageAnimation(this);
+            enemy.delayDamageAnimation(this, card.getPower()); //for now assume all damage is physical
         }
         else if(card.getType().equals(Card.Type.Health)){
             heal(card.getPower());
@@ -235,7 +235,9 @@ public class Player {
         return sprites[animationState].getSize() * 10;
     }
 
-    void delayDamageAnimation(Player attacker) {
+    void delayDamageAnimation(Player attacker, int damage) {
+        pendingDamage = damage;
+        animationState = 1;
         animationFrame = Panel.frame + attacker.animationLength();
     }
 
@@ -245,6 +247,10 @@ public class Player {
     }
 
     private void updateAnimation() {
+        if (pendingDamage != 0 && Panel.frame >= animationFrame) {
+            takeDamage(pendingDamage);
+            pendingDamage = 0;
+        }
         if (animationState != 3 && Panel.frame >= animationFrame + animationLength()) {
             if (!isAlive() && animationState != 2) {
                 animationFrame += animationLength();
