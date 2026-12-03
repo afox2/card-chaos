@@ -33,7 +33,17 @@ public class Game {
             enemyName = "Skeleton";
         }
         Enemy enemy = new Enemy(enemyName, 100);
-        enemy.getDeck().addCard(Card.verySmallAttack());
+        if (enemyName.equals("Slime")) {
+            enemy.getDeck().addCard(Card.verySmallAttack());
+            enemy.getDeck().addCard(Card.smallAttack());
+        }
+        else if (enemyName.equals("Skeleton")) {
+            enemy.getDeck().addCard(Card.smallAttack());
+            enemy.getDeck().addCard(Card.normalAttack());
+        }
+        else {
+            enemy.getDeck().addCard(Card.heavyAttack());
+        }
         ArrayList<Enemy> enemies = new ArrayList<>();
         enemies.add(enemy);
         combatLog = new CombatLog(player, enemies, startFresh);
