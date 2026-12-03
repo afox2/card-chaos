@@ -22,6 +22,8 @@ public class Panel extends JPanel implements ActionListener {
     private final Rectangle gameOverLoadButton = new Rectangle(70, 30, 19, 8);
     private String saveMessage = "";
     private long saveMessageUntil;
+    private char saveLoadRequest;
+    private CombatLog saveLoadCombat;
     Timer timer;
 
     Panel() {
@@ -125,10 +127,8 @@ public class Panel extends JPanel implements ActionListener {
         CombatLog combatLog = Game.getCombatLog();
         g2d.drawImage(new ImageIcon(getClass().getResource("/img/battles/round26x10.png")).getImage(), 61, 8, null);
         drawEnergy(g2d, energyLeft, combatLog.getRoundCount(), 87, 8, 9, 10);
-        if (combatLog.canSaveOrLoad()) {
-            g2d.drawImage(new ImageIcon(getClass().getResource("/img/battles/save19x8.png")).getImage(), saveButton.x, saveButton.y, null);
-            g2d.drawImage(new ImageIcon(getClass().getResource("/img/battles/load19x8.png")).getImage(), loadButton.x, loadButton.y, null);
-        }
+        g2d.drawImage(new ImageIcon(getClass().getResource("/img/battles/save19x8.png")).getImage(), saveButton.x, saveButton.y, null);
+        g2d.drawImage(new ImageIcon(getClass().getResource("/img/battles/load19x8.png")).getImage(), loadButton.x, loadButton.y, null);
         if (System.currentTimeMillis() < saveMessageUntil) {
             if (saveMessage.equals("Saved")) {
                 g2d.drawImage(new ImageIcon(getClass().getResource("/img/battles/saved23x8.png")).getImage(), 68, 19, null);
@@ -229,23 +229,24 @@ public class Panel extends JPanel implements ActionListener {
             int y = (mouseY - bounds.y) * (WINDOW_HEIGHT / 3) / bounds.height;
             if (Game.getCombatLog().getCombatResult() == 2 && Game.getPlayer().deathFinished()) {
                 if (gameOverLoadButton.contains(x, y)) {
-                    saveMessage = GameSave.loadGame("save.db") ? "Loaded" : "Load failed";
-                    saveMessageUntil = System.currentTimeMillis() + 2000;
+                    saveLoadRequest = 'l';
+                    saveLoadCombat = Game.getCombatLog();
+                    saveOrLoad();
                 }
                 repaint();
                 return;
             }
             if (Game.getGameState() == 'c' && (saveButton.contains(x, y) || loadButton.contains(x, y))) {
-                if (!Game.getCombatLog().canSaveOrLoad()) {
-                    saveMessage = "Wait for turn";
-                }
-                else if (saveButton.contains(x, y)) {
-                    saveMessage = GameSave.saveGame(Game.getPlayer(), "save.db") ? "Saved" : "Save failed";
+                if (saveButton.contains(x, y)) {
+                    saveLoadRequest = 's';
                 }
                 else {
-                    saveMessage = GameSave.loadGame("save.db") ? "Loaded" : "Load failed";
+                    saveLoadRequest = 'l';
                 }
+                saveLoadCombat = Game.getCombatLog();
+                saveMessage = "Wait for turn";
                 saveMessageUntil = System.currentTimeMillis() + 2000;
+                saveOrLoad();
             }
             else {
                 Game.click(true, x, y);
@@ -254,9 +255,30 @@ public class Panel extends JPanel implements ActionListener {
         }
     }
 
+    private void saveOrLoad() {
+        if (saveLoadRequest == 0) {
+            return;
+        }
+        if (saveLoadCombat != Game.getCombatLog()) {
+            saveLoadRequest = 0;
+            return;
+        }
+        if (saveLoadCombat.canSaveOrLoad()) {
+            if (saveLoadRequest == 's') {
+                saveMessage = GameSave.saveGame(Game.getPlayer(), "save.db") ? "Saved" : "Save failed";
+            }
+            else {
+                saveMessage = GameSave.loadGame("save.db") ? "Loaded" : "Load failed";
+            }
+            saveLoadRequest = 0;
+            saveMessageUntil = System.currentTimeMillis() + 2000;
+        }
+    }
+
     @Override
     public void actionPerformed(ActionEvent e) {
         // everything here executes each frame, so put the method calls and stuff here
+        saveOrLoad();
         Game.frame();
 
         revalidate();

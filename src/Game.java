@@ -21,7 +21,9 @@ public class Game {
     }
 
     public static void startCombat(boolean startFresh) {
-        player.shuffleDeck();
+        if (startFresh) {
+            player.shuffleDeck();
+        }
         countdown = 150;
         double rand = (new Random()).nextDouble();
         String enemyName = "Slime";
@@ -174,6 +176,7 @@ public class Game {
     static void restoreCombat(Player player, CombatLog combatLog) {
         Game.player = player;
         Game.combatLog = combatLog;
+        countdown = 150;
         gameState = 'c';
     }
 }
