@@ -7,6 +7,7 @@ public class Game {
     private static Player player;
     private static CombatLog combatLog;
     private static char gameState = 'm';
+    private static int countdown;
     /*
     c = combat
     m = map
@@ -19,6 +20,8 @@ public class Game {
     }
 
     public static void startCombat(boolean startFresh) {
+        player.shuffleDeck();
+        countdown = 150;
         Enemy enemy = new Enemy("Slime", 100);
         enemy.getDeck().addCard(Card.verySmallAttack());
         ArrayList<Enemy> enemies = new ArrayList<>();
@@ -31,6 +34,12 @@ public class Game {
         switch (gameState) {
             case 'c':
                 combatFrame();
+                if (combatLog.getCombatResult() != 0) {
+                    countdown--;
+                }
+                if (countdown < 1) {
+                    gameState = 'm';
+                }
                 break;
             case 'm':
                 mapFrame();
@@ -129,6 +138,11 @@ public class Game {
             case 'm':
                 WorldMap.movePlayer(key);
         }
+        /*
+        if (key == KeyEvent.VK_P) {
+            combatLog.getEnemies().get(0).takeDamage(10);
+        }
+        */
     }
 
     public static Player getPlayer() {

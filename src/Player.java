@@ -337,4 +337,8 @@ public class Player {
       }
       return null;
     }
+
+    public void shuffleDeck() {
+      deck.shuffle();
+    }
 }
