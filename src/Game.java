@@ -104,9 +104,6 @@ public class Game {
         deck.addCard(Card.basicHealing());
         deck.addCard(Card.Fireball());
         deck.addCard(Card.lightningBolt());
-        for (int i = 0; i < 6; i++) {
-            deck.addCard(Card.basicHealing());
-        }
         deck.shuffle();
         return deck;
     }
