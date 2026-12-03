@@ -23,6 +23,7 @@ public class GameSave {
     public static boolean saveGame(Player player, String fileName){
         CombatLog combatLog = Game.getCombatLog();
         if(combatLog != null && !combatLog.canSaveOrLoad()){
+            System.err.println("Cannot save during an animation or enemy turn.");
             return false;
         }
 
@@ -77,7 +78,8 @@ public class GameSave {
             }
         }
         catch(SQLException e){
-            System.out.println("Error saving game: " + e.getMessage());
+            System.err.println("Error saving game to " + new File(fileName).getAbsolutePath() + ": " + e.getMessage());
+            e.printStackTrace();
             return false;
         }
     }
@@ -125,10 +127,11 @@ public class GameSave {
     public static boolean loadGame(String fileName){
         CombatLog activeCombat = Game.getCombatLog();
         if(activeCombat != null && !activeCombat.canSaveOrLoad()){
+            System.err.println("Cannot load during an animation or enemy turn.");
             return false;
         }
         if(!new File(fileName).exists()){
-            System.out.println("No saved game found.");
+            System.err.println("No saved game found at " + new File(fileName).getAbsolutePath());
             return false;
         }
 
@@ -145,7 +148,7 @@ public class GameSave {
             }
             try(ResultSet playerRow = statement.executeQuery("SELECT * FROM player")){
                 if(!playerRow.next()){
-                    System.out.println("No saved game found.");
+                    System.err.println("No saved player found in " + new File(fileName).getAbsolutePath());
                     return false;
                 }
                 player = loadFighter(playerRow, cardStatement, cardsSql + " FROM cards", false);
@@ -188,7 +191,8 @@ public class GameSave {
             connection.commit();
         }
         catch(SQLException | IllegalArgumentException e){
-            System.out.println("Error loading game: " + e.getMessage());
+            System.err.println("Error loading game from " + new File(fileName).getAbsolutePath() + ": " + e.getMessage());
+            e.printStackTrace();
             return false;
         }
 
