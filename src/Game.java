@@ -104,6 +104,8 @@ public class Game {
                 if (x >= 94 && x <= 113 && y >= 71 && y <= 83) {
                     combatLog.endPlayerTurn();
                     break;
+                } else if (x > 116 && x < 134 && y > 72 && y < 81) {
+                    gameState = 'm';
                 }
                 for (int i = 0; i < Math.min(4, player.getHand().size()); i++) {
                     int cardX = i * 18 + 21;

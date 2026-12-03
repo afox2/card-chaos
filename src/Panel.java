@@ -60,9 +60,9 @@ public class Panel extends JPanel implements ActionListener {
             g2d = drawUI(g2d);
             if (Game.getCombatLog().getCombatResult() != 2 || !Game.getPlayer().deathFinished()) {
                 g2d = drawCards(g2d);
-            } else {
-                g2d = drawMapIcons(g2d);
             }
+        } else if (Game.getGameState() == 'm') {
+            g2d = drawMapIcons(g2d);
         }
         
 
@@ -72,7 +72,7 @@ public class Panel extends JPanel implements ActionListener {
     }
 
     private Graphics2D drawMapIcons(Graphics2D g2d) {
-        g2d.drawImage(WorldMap.getPlayerSprite(frame), WorldMap.getX(), WorldMap.getY(), null);
+        g2d.drawImage(WorldMap.getPlayerSprite(frame / 10), WorldMap.getX(), WorldMap.getY(), null);
         return g2d;
     }
 

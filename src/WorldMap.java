@@ -32,6 +32,7 @@ public class WorldMap {
     }
 
     public static BufferedImage getPlayerSprite(int id) {
+        System.out.println("a");
         return playerSprite.getSprite(id % 4);
     }
 }
