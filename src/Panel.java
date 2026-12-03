@@ -29,12 +29,12 @@ public class Panel extends JPanel implements ActionListener {
         this.setFocusable(true);
         this.addKeyListener(new Listener());
         this.addMouseListener(new MouseListen(this));
-        Game.init();
         start();
     }
 
     public void start() {
         timer = new Timer(DELAY, this);
+        Game.init();
         timer.start();
     }
 
@@ -53,11 +53,17 @@ public class Panel extends JPanel implements ActionListener {
         BufferedImage img = new BufferedImage(WINDOW_WIDTH / 3,WINDOW_HEIGHT / 3,BufferedImage.TYPE_INT_RGB);
         Graphics2D g2d = img.createGraphics();
 
-        if (Game.getGameState() == 'c') {
-            g2d = drawMap(g2d);
-            g2d = drawCharacters(g2d);
-            g2d = drawUI(g2d);
-            g2d = drawCards(g2d);
+        g2d = drawMap(g2d);
+
+        switch (Game.getGameState()) {
+            case 'c':
+                g2d = drawCharacters(g2d);
+                g2d = drawUI(g2d);
+                g2d = drawCards(g2d);
+                break;
+            case 'm':
+                g2d = drawMapIcons(g2d);
+                break;
         }
         
 
@@ -66,8 +72,26 @@ public class Panel extends JPanel implements ActionListener {
         drawFrame(g, img);
     }
 
+    private Graphics2D drawMapIcons(Graphics2D g2d) {
+        g2d.drawImage(WorldMap.getPlayerSprite(frame), WorldMap.getX(), WorldMap.getY(), null);
+        return g2d;
+    }
+
     private Graphics2D drawMap(Graphics2D g2d) throws IOException {
-        BufferedImage map = ImageIO.read(getClass().getResourceAsStream("/img/battles/forestBattle160x90.png"));
+        BufferedImage map;
+        switch (Game.getGameState()) {
+            case 'c':
+                map = ImageIO.read(getClass().getResourceAsStream("/img/battles/forestBattle160x90.png"));
+                break;
+            case 'm':
+                map = ImageIO.read(getClass().getResourceAsStream("/img/maps/forestMap160x90.png"));
+                break;
+            default:
+                map = ImageIO.read(getClass().getResourceAsStream("/img/littleGuy.png"));
+                break;
+        }
+
+
         g2d.drawImage(map, 0, 0, WINDOW_WIDTH / 3, WINDOW_HEIGHT / 3, null);
         return g2d;
     }

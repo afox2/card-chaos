@@ -5,7 +5,7 @@ import java.util.ArrayList;
 public class Game {
     private static Player player;
     private static CombatLog combatLog;
-    private static char gameState;
+    private static char gameState = 'm';
     /*
     c = combat
     m = map
@@ -15,7 +15,7 @@ public class Game {
     public static void init() {
         player = new Player("Player", 100, createPlaceholderDeck());
         startCombat(true);
-        gameState = 'c';
+        WorldMap.init();
     }
 
     private static void startCombat(boolean startFresh) {
@@ -30,11 +30,19 @@ public class Game {
         switch (gameState) {
             case 'c':
                 combatFrame();
+                break;
+            case 'm':
+                mapFrame();
+            break;
         }
     }
 
     private static void combatFrame() {
         combatLog.CurrCombat();
+    }
+
+    private static void mapFrame() {
+
     }
 
     public static char getGameState() {
